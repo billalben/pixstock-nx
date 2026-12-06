@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { getCuratedPhotos, getPopularVideos } from "@/lib/pexels";
-import { SITE_URL } from "@/lib/site";
+import { SITE_URL } from "@/config/site";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const routes: MetadataRoute.Sitemap = [
@@ -32,8 +32,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   try {
     const [photos, videos] = await Promise.all([
-      getCuratedPhotos(1, 12),
-      getPopularVideos(1, 16),
+      getCuratedPhotos({ page: 1, perPage: 12 }),
+      getPopularVideos({ page: 1, perPage: 16 }),
     ]);
 
     return [

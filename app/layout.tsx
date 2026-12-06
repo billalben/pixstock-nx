@@ -1,10 +1,15 @@
 import type { Metadata } from "next";
 import { Work_Sans } from "next/font/google";
-import { ThemeProvider } from "@/context/ThemeProvider";
-import MediaLightbox from "@/components/MediaLightbox";
-import { SITE_URL } from "@/lib/site";
-import Header from "@/components/Header";
-import Footer from "@/components/Footer";
+import Providers from "@/app/providers";
+import MediaLightbox from "@/features/lightbox/components/MediaLightbox";
+import {
+  SITE_DESCRIPTION,
+  SITE_NAME,
+  SITE_TITLE,
+  SITE_URL,
+} from "@/config/site";
+import Header from "@/components/layout/Header";
+import Footer from "@/components/layout/Footer";
 import "./globals.css";
 
 const workSans = Work_Sans({
@@ -13,27 +18,24 @@ const workSans = Work_Sans({
   variable: "--font-work-sans",
 });
 
-const DESCRIPTION =
-  "Explore our exceptional collection of high-quality stock photos and videos powered by Pexels.";
-
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "Pixstock - A large stock library",
-    template: "%s | Pixstock",
+    default: SITE_TITLE,
+    template: `%s | ${SITE_NAME}`,
   },
-  description: DESCRIPTION,
+  description: SITE_DESCRIPTION,
   openGraph: {
     type: "website",
-    siteName: "Pixstock",
-    title: "Pixstock - A large stock library",
-    description: DESCRIPTION,
+    siteName: SITE_NAME,
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
     url: SITE_URL,
   },
   twitter: {
     card: "summary_large_image",
-    title: "Pixstock - A large stock library",
-    description: DESCRIPTION,
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
   },
 };
 
@@ -58,13 +60,13 @@ export default function RootLayout({
         />
       </head>
       <body className="flex min-h-screen flex-col">
-        <ThemeProvider>
+        <Providers>
           <Header />
           <div id="main-wrapper" className="flex flex-1 flex-col xl:ml-90">
             {children}
             <Footer />
           </div>
-        </ThemeProvider>
+        </Providers>
         <MediaLightbox />
       </body>
     </html>
