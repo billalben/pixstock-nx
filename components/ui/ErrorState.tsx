@@ -2,19 +2,18 @@
 
 import { useRouter } from "next/navigation";
 import { AlertTriangle, RefreshCw } from "lucide-react";
+import { getFriendlyError, statusOf } from "@/lib/errors";
 
 interface ErrorStateProps {
-  title: string;
-  message: string;
+  /** The failure; its HTTP status picks a friendly title and message. */
+  error?: unknown;
+  /** Defaults to re-rendering the current route. */
   onRetry?: () => void;
 }
 
-export default function ErrorState({
-  title,
-  message,
-  onRetry,
-}: ErrorStateProps) {
+export default function ErrorState({ error, onRetry }: ErrorStateProps) {
   const router = useRouter();
+  const { title, message } = getFriendlyError(statusOf(error));
 
   return (
     <div

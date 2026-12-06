@@ -2,7 +2,12 @@ import type { Metadata } from "next";
 import { Work_Sans } from "next/font/google";
 import Providers from "@/app/providers";
 import MediaLightbox from "@/features/lightbox/components/MediaLightbox";
-import { SITE_URL } from "@/config/site";
+import {
+  SITE_DESCRIPTION,
+  SITE_NAME,
+  SITE_TITLE,
+  SITE_URL,
+} from "@/config/site";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import "./globals.css";
@@ -13,27 +18,24 @@ const workSans = Work_Sans({
   variable: "--font-work-sans",
 });
 
-const DESCRIPTION =
-  "Explore our exceptional collection of high-quality stock photos and videos powered by Pexels.";
-
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "Pixstock - A large stock library",
-    template: "%s | Pixstock",
+    default: SITE_TITLE,
+    template: `%s | ${SITE_NAME}`,
   },
-  description: DESCRIPTION,
+  description: SITE_DESCRIPTION,
   openGraph: {
     type: "website",
-    siteName: "Pixstock",
-    title: "Pixstock - A large stock library",
-    description: DESCRIPTION,
+    siteName: SITE_NAME,
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
     url: SITE_URL,
   },
   twitter: {
     card: "summary_large_image",
-    title: "Pixstock - A large stock library",
-    description: DESCRIPTION,
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
   },
 };
 

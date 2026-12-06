@@ -3,7 +3,6 @@
 import type { ReactNode } from "react";
 import ErrorState from "@/components/ui/ErrorState";
 import InfiniteScroll from "@/components/ui/InfiniteScroll";
-import { getFriendlyError, statusOf } from "@/lib/errors";
 import type { PaginatedQuery } from "@/lib/api/use-paginated-query";
 
 interface PaginatedListProps<TItem> {
@@ -37,12 +36,7 @@ export default function PaginatedList<TItem>({
   if (isPending) return skeleton;
 
   if (error && items.length === 0) {
-    return (
-      <ErrorState
-        {...getFriendlyError(statusOf(error))}
-        onRetry={() => refetch()}
-      />
-    );
+    return <ErrorState error={error} onRetry={() => refetch()} />;
   }
 
   return (

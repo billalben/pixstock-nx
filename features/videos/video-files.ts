@@ -1,3 +1,4 @@
+import type { DownloadOption } from "@/features/media/components/DownloadMenu";
 import type { PexelsVideo, PexelsVideoFile } from "@/types/pexels";
 
 const MAX_DEFAULT_SHORT_SIDE = 1080;
@@ -42,4 +43,15 @@ export function videoFileLabel(f: PexelsVideoFile): string {
   const side = shortSide(f);
   const name = side >= 2160 ? "4K" : side >= 1440 ? "2K" : `${side}p`;
   return `${name} (${f.width}x${f.height})`;
+}
+
+/** Download links with the default file (see `pickVideoFile`) first. */
+export function videoDownloads(
+  video: PexelsVideo,
+  defaultFile: PexelsVideoFile,
+): DownloadOption[] {
+  return [
+    defaultFile,
+    ...videoFilesBySize(video).filter((f) => f !== defaultFile),
+  ].map((f) => ({ label: videoFileLabel(f), url: f.link }));
 }

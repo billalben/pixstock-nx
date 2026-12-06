@@ -10,6 +10,7 @@ import {
   Volume2,
   VolumeX,
 } from "lucide-react";
+import { formatDuration } from "@/lib/format";
 
 interface VideoPlayerProps {
   src: string;
@@ -22,14 +23,6 @@ const HIDE_DELAY = 2500;
 const SEEK_STEP = 5;
 
 type WebkitVideo = HTMLVideoElement & { webkitEnterFullscreen?: () => void };
-
-function formatTime(value: number): string {
-  if (!Number.isFinite(value) || value < 0) return "0:00";
-  const total = Math.floor(value);
-  const m = Math.floor(total / 60);
-  const s = total % 60;
-  return `${m}:${s.toString().padStart(2, "0")}`;
-}
 
 export default function VideoPlayer({
   src,
@@ -287,7 +280,7 @@ export default function VideoPlayer({
             value={current}
             onChange={(e) => seekTo(Number(e.target.value))}
             aria-label="Seek"
-            aria-valuetext={`${formatTime(current)} of ${formatTime(duration)}`}
+            aria-valuetext={`${formatDuration(current)} of ${formatDuration(duration)}`}
             className="video-range relative w-full"
           />
         </div>
@@ -333,7 +326,7 @@ export default function VideoPlayer({
           </div>
 
           <span className="ml-1 hidden text-label-medium whitespace-nowrap tabular-nums @[15rem]:inline">
-            {formatTime(current)} / {formatTime(duration)}
+            {formatDuration(current)} / {formatDuration(duration)}
           </span>
 
           <div className="relative ml-auto">

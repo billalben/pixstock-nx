@@ -3,8 +3,14 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import { ChevronDown, Download } from "lucide-react";
 
+export interface DownloadOption {
+  label: string;
+  url: string;
+}
+
 interface DownloadMenuProps {
-  downloads: { label: string; url: string }[];
+  /** The first option is the default "Download" button target. */
+  downloads: DownloadOption[];
 }
 
 export default function DownloadMenu({ downloads }: DownloadMenuProps) {
