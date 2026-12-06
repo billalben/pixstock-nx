@@ -36,7 +36,7 @@ export default function DetailHeader({
 
       <Link
         href="/"
-        className="truncate text-[1.75rem] leading-7 font-medium tracking-[-0.5px] text-primary sm:text-[2.6rem]"
+        className="shrink-0 text-[1.75rem] leading-none font-medium tracking-[-0.5px] whitespace-nowrap text-primary sm:text-[2.6rem]"
       >
         Pixstock
       </Link>
