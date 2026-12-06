@@ -20,7 +20,7 @@ export default function Footer() {
                 href="https://pexels.com/"
                 target="_blank"
                 rel="noopener"
-                className="inline text-primary hover:underline"
+                className="link-underline"
               >
                 Pexels
               </a>
@@ -35,7 +35,7 @@ export default function Footer() {
                   href="https://github.com/billalben"
                   target="_blank"
                   rel="noopener"
-                  className="text-label-small text-primary hover:underline"
+                  className="link-underline text-label-small"
                 >
                   GitHub
                 </a>
@@ -45,7 +45,7 @@ export default function Footer() {
                   href="https://linkedin.com/in/billal-benzazoua/"
                   target="_blank"
                   rel="noopener"
-                  className="text-label-small text-primary hover:underline"
+                  className="link-underline text-label-small"
                 >
                   Linkedin
                 </a>
@@ -55,7 +55,7 @@ export default function Footer() {
                   href="https://facebook.com/billal.benzazoua/"
                   target="_blank"
                   rel="noopener"
-                  className="text-label-small text-primary hover:underline"
+                  className="link-underline text-label-small"
                 >
                   Facebook
                 </a>
