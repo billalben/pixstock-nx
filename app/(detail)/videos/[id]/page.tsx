@@ -1,10 +1,23 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getPopularVideos, getVideoDetail, PexelsError } from "@/lib/pexels";
+import {
+  getPopularVideos,
+  getVideoDetail,
+  searchVideos,
+  PexelsError,
+} from "@/lib/pexels";
 import DetailHeader from "@/components/DetailHeader";
-import FullscreenButton from "@/components/FullscreenButton";
+import VideoPlayer from "@/components/VideoPlayer";
+import VideoCard from "@/components/VideoCard";
+import MasonryGrid from "@/components/MasonryGrid";
 import ErrorState from "@/components/ErrorState";
 import { getFriendlyError } from "@/lib/error-messages";
+import { titleFromVideoUrl, wordsFromVideoUrl } from "@/lib/video-title";
+import {
+  pickVideoFile,
+  videoFileLabel,
+  videoFilesBySize,
+} from "@/lib/download";
 import type { PexelsVideo } from "@/types/pexels";
 
 interface Props {
@@ -24,12 +37,36 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
   try {
     const video = await getVideoDetail(Number(id));
+    const title = titleFromVideoUrl(video.url) || "Video";
     return {
-      title: `Video by ${video.user.name} - Pixstock`,
-      description: `Stock video by ${video.user.name}`,
+      title: `${title} by ${video.user.name}`,
+      description: `${title}. Stock video by ${video.user.name}`,
     };
   } catch {
-    return { title: "Video - Pixstock" };
+    return { title: "Video" };
+  }
+}
+
+async function getSimilarVideos(video: PexelsVideo): Promise<PexelsVideo[]> {
+  const exclude = (list: PexelsVideo[]) =>
+    list.filter((v) => v.id !== video.id).slice(0, 9);
+
+  const query = wordsFromVideoUrl(video.url);
+  if (query) {
+    try {
+      const { videos } = await searchVideos(query, 1, 12);
+      const similar = exclude(videos);
+      if (similar.length > 0) return similar;
+    } catch {
+      // fall through to popular videos
+    }
+  }
+
+  try {
+    const { videos } = await getPopularVideos(1, 12);
+    return exclude(videos);
+  } catch {
+    return [];
   }
 }
 
@@ -58,7 +95,8 @@ export default async function VideoDetailPage({ params }: Props) {
     if (loadError instanceof PexelsError && loadError.status === 404) {
       notFound();
     }
-    const status = loadError instanceof PexelsError ? loadError.status : undefined;
+    const status =
+      loadError instanceof PexelsError ? loadError.status : undefined;
     return (
       <main className="flex-1 pt-16">
         <div className="container">
@@ -68,13 +106,16 @@ export default async function VideoDetailPage({ params }: Props) {
     );
   }
 
-  const hdVideo = video.video_files.find((f) => f.quality === "hd");
-  const bestVideo = hdVideo || video.video_files[0];
+  const similarVideos = await getSimilarVideos(video);
 
-  const downloads = video.video_files.map((f) => ({
-    label: `${f.quality.toUpperCase()} (${f.width}x${f.height})`,
-    url: f.link,
-  }));
+  const bestVideo = pickVideoFile(video);
+  if (!bestVideo) notFound();
+
+  // Default (best ≤1080p) file first so the main Download button uses it.
+  const downloads = [
+    bestVideo,
+    ...videoFilesBySize(video).filter((f) => f !== bestVideo),
+  ].map((f) => ({ label: videoFileLabel(f), url: f.link }));
 
   return (
     <>
@@ -88,26 +129,20 @@ export default async function VideoDetailPage({ params }: Props) {
       <main className="flex-1 pt-16">
         <div className="container xl:grid xl:max-w-360 xl:grid-cols-[1fr_minmax(0,1fr)] xl:items-start xl:gap-6">
           {/* Video Player */}
-          <div className="detail-wrapper grid h-147 grid-rows-[1fr_max-content] place-items-center xl:sticky xl:top-19 xl:h-197">
+          <div className="detail-wrapper grid h-147 grid-rows-[1fr_max-content] place-items-center pt-4 md:pt-6 xl:sticky xl:top-19 xl:h-197">
             <div
               id="detail-media"
-              className="relative mx-auto mb-2 max-h-full max-w-full overflow-hidden rounded-2xl bg-scrim xl:max-h-190"
+              className="[container-type:size] mb-2 grid h-full w-full place-items-center xl:max-h-190"
             >
-              <video
-                src={bestVideo.link}
-                poster={video.image}
-                controls
-                className="h-auto max-h-full w-auto max-w-full object-contain"
-                style={{ aspectRatio: `${video.width} / ${video.height}` }}
+              <div
+                className="overflow-hidden rounded-2xl bg-scrim"
+                style={{
+                  aspectRatio: `${video.width} / ${video.height}`,
+                  width: `min(100cqw, calc(100cqh * ${video.width / video.height}))`,
+                }}
               >
-                {video.video_files.map((f) => (
-                  <source key={f.id} src={f.link} type={f.file_type} />
-                ))}
-              </video>
-              <FullscreenButton
-                targetId="detail-media"
-                className="icon-btn absolute top-2 right-2 z-10 bg-black/40 text-white hover:bg-black/60"
-              />
+                <VideoPlayer src={bestVideo.link} poster={video.image} />
+              </div>
             </div>
             <p className="text-center text-title-small">
               Video by{" "}
@@ -126,7 +161,7 @@ export default async function VideoDetailPage({ params }: Props) {
           {/* Detail Info */}
           <div>
             <h1 className="mt-8 mb-4 text-title-large md:text-headline-medium xl:mt-10">
-              Video Detail
+              {titleFromVideoUrl(video.url) || "Video Detail"}
             </h1>
 
             <div className="space-y-2">
@@ -137,6 +172,23 @@ export default async function VideoDetailPage({ params }: Props) {
                 Duration: {formatDuration(video.duration)}
               </p>
             </div>
+
+            {similarVideos.length > 0 && (
+              <section className="mt-8">
+                <h2 className="mb-3 text-title-large md:mb-5">
+                  More like this
+                </h2>
+                <MasonryGrid>
+                  {similarVideos.map((v) => (
+                    <VideoCard
+                      key={v.id}
+                      video={v}
+                      lightboxItems={similarVideos}
+                    />
+                  ))}
+                </MasonryGrid>
+              </section>
+            )}
           </div>
         </div>
       </main>

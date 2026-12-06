@@ -5,10 +5,18 @@ import {
   useEffect,
   useRef,
   useSyncExternalStore,
+  type CSSProperties,
   type KeyboardEvent,
 } from "react";
 import Link from "next/link";
-import { ChevronLeft, ChevronRight, ExternalLink, X } from "lucide-react";
+import { usePathname } from "next/navigation";
+import {
+  ChevronLeft,
+  ChevronRight,
+  Download,
+  ExternalLink,
+  X,
+} from "lucide-react";
 import FullscreenButton from "./FullscreenButton";
 import {
   closeLightbox,
@@ -18,6 +26,7 @@ import {
   subscribe,
   type LightboxItem,
 } from "@/lib/lightbox-store";
+import { pickVideoFile, toDownloadUrl } from "@/lib/download";
 
 const FOCUSABLE_SELECTOR =
   'a[href], button:not([disabled]), video, [tabindex]:not([tabindex="-1"])';
@@ -40,12 +49,24 @@ function trapFocus(event: KeyboardEvent<HTMLElement>, container: HTMLElement) {
   }
 }
 
+/** Largest size with the media's aspect ratio that fits the container. */
+function fitStyle(width: number, height: number): CSSProperties {
+  const ratio = width / height;
+  return {
+    aspectRatio: `${width} / ${height}`,
+    width: `min(100cqw, calc(100cqh * ${ratio}))`,
+  };
+}
+
 export default function MediaLightbox() {
-  const state = useSyncExternalStore(
-    subscribe,
-    getSnapshot,
-    getServerSnapshot,
-  );
+  const state = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+  const pathname = usePathname();
+
+  // The lightbox lives in the root layout, so close it on any route change
+  // (e.g. "Open details", back/forward) instead of leaving it on top.
+  useEffect(() => {
+    closeLightbox();
+  }, [pathname]);
 
   if (!state) return null;
 
@@ -76,7 +97,15 @@ function LightboxOverlay({
   const hasNext = index < items.length - 1;
 
   const detailsHref =
-    item.type === "photo" ? `/photos/${item.data.id}` : `/videos/${item.data.id}`;
+    item.type === "photo"
+      ? `/photos/${item.data.id}`
+      : `/videos/${item.data.id}`;
+  const videoFile =
+    item.type === "video" ? pickVideoFile(item.data) : undefined;
+  const downloadHref =
+    item.type === "photo"
+      ? toDownloadUrl(item.data.src.original, `pixstock-${item.data.id}.jpeg`)
+      : videoFile?.link;
 
   useEffect(() => {
     const previouslyFocused = document.activeElement as HTMLElement | null;
@@ -122,8 +151,9 @@ function LightboxOverlay({
         aria-hidden="true"
       />
 
-      <div className="pointer-events-none relative flex h-full flex-col">
-        <header className="pointer-events-auto flex items-center justify-between gap-2 p-2 text-white">
+      <div className="pointer-events-none absolute inset-0">
+        {/* Overlays the media so the media can be centered on the screen. */}
+        <header className="pointer-events-auto absolute inset-x-0 top-0 z-20 flex items-center justify-between gap-2 p-2 text-white">
           <span className="pl-2 text-label-large">
             {index + 1} / {items.length}
           </span>
@@ -131,11 +161,24 @@ function LightboxOverlay({
           <div className="flex items-center gap-1">
             <Link
               href={detailsHref}
+              onClick={onClose}
               className="flex h-11 items-center gap-2 rounded-full bg-white/10 px-4 text-label-large text-white transition-colors hover:bg-white/20"
             >
               <span>Open details</span>
               <ExternalLink size={18} />
             </Link>
+            {downloadHref && (
+              <a
+                href={downloadHref}
+                rel="noopener"
+                download
+                className="icon-btn text-white"
+                aria-label="Download"
+                title="Download"
+              >
+                <Download size={22} />
+              </a>
+            )}
             <FullscreenButton
               targetId="lightbox-media"
               className="icon-btn text-white"
@@ -151,7 +194,7 @@ function LightboxOverlay({
           </div>
         </header>
 
-        <div className="relative flex flex-1 items-center justify-center overflow-hidden p-2 pb-6">
+        <div className="absolute inset-0 flex items-center justify-center overflow-hidden px-2 py-16 md:px-20">
           {hasPrev && (
             <button
               type="button"
@@ -166,7 +209,7 @@ function LightboxOverlay({
           <div
             id="lightbox-media"
             key={index}
-            className="pointer-events-none flex h-full w-full items-center justify-center"
+            className="[container-type:size] pointer-events-none grid h-full w-full place-items-center"
           >
             {item.type === "photo" ? (
               <img
@@ -174,21 +217,19 @@ function LightboxOverlay({
                 alt={item.data.alt}
                 width={item.data.width}
                 height={item.data.height}
-                className="pointer-events-auto max-h-full max-w-full object-contain"
+                className="pointer-events-auto h-auto object-contain"
+                style={fitStyle(item.data.width, item.data.height)}
               />
             ) : (
               <video
-                src={
-                  (item.data.video_files.find((f) => f.quality === "hd") ||
-                    item.data.video_files[0])?.link
-                }
+                src={videoFile?.link}
                 poster={item.data.image}
                 controls
                 autoPlay
                 muted
                 playsInline
-                className="pointer-events-auto max-h-full max-w-full object-contain"
-                style={{ aspectRatio: `${item.data.width} / ${item.data.height}` }}
+                className="pointer-events-auto h-auto bg-black object-contain"
+                style={fitStyle(item.data.width, item.data.height)}
               />
             )}
           </div>

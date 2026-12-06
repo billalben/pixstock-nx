@@ -8,7 +8,7 @@ import FilterBar from "@/components/FilterBar";
 import GallerySkeleton from "@/components/GallerySkeleton";
 import ErrorState from "@/components/ErrorState";
 import { getFriendlyError } from "@/lib/error-messages";
-import { useDebouncedValue } from "@/hooks/useDebouncedValue";
+import { useUrlFilters } from "@/hooks/useUrlFilters";
 import type { PexelsPhoto } from "@/types/pexels";
 
 interface PhotoGalleryProps {
@@ -22,14 +22,14 @@ export default function PhotoGallery({ initialQuery = "" }: PhotoGalleryProps) {
   const [loading, setLoading] = useState(false);
   const [initialLoading, setInitialLoading] = useState(true);
   const [errorStatus, setErrorStatus] = useState<number | null>(null);
-  const [orientation, setOrientation] = useState("");
-  const [size, setSize] = useState("");
-  const [color, setColor] = useState("");
   const initialQueryRef = useRef(initialQuery);
   const abortRef = useRef<AbortController | null>(null);
-  const isFirstRender = useRef(true);
 
-  const filterKey = useDebouncedValue(`${orientation}|${size}|${color}`, 300);
+  const { filters, setFilter, clearFilters, hasFilters } = useUrlFilters();
+  // Curated photos can't be filtered, so filters only apply to searches.
+  const orientation = initialQuery ? filters.orientation : "";
+  const size = initialQuery ? filters.size : "";
+  const color = initialQuery ? filters.color : "";
 
   const fetchPhotos = useCallback(
     async (
@@ -83,21 +83,14 @@ export default function PhotoGallery({ initialQuery = "" }: PhotoGalleryProps) {
     [],
   );
 
+  // Fetch page 1 on mount and whenever the URL filters change.
   useEffect(() => {
-    const [ori, sz, clr] = filterKey.split("|");
-
-    if (isFirstRender.current) {
-      isFirstRender.current = false;
-      fetchPhotos(1, initialQueryRef.current, ori, sz, clr, true);
-      return;
-    }
-
     setPage(1);
     setPhotos([]);
     setHasMore(true);
     setErrorStatus(null);
-    fetchPhotos(1, initialQueryRef.current, ori, sz, clr, true);
-  }, [filterKey, fetchPhotos]);
+    fetchPhotos(1, initialQueryRef.current, orientation, size, color, true);
+  }, [orientation, size, color, fetchPhotos]);
 
   useEffect(() => {
     return () => abortRef.current?.abort();
@@ -129,14 +122,13 @@ export default function PhotoGallery({ initialQuery = "" }: PhotoGalleryProps) {
 
   return (
     <>
-      <FilterBar
-        orientation={orientation}
-        onOrientationChange={setOrientation}
-        size={size}
-        onSizeChange={setSize}
-        color={color}
-        onColorChange={setColor}
-      />
+      {initialQuery && (
+        <FilterBar
+          filters={filters}
+          onChange={setFilter}
+          onClearAll={clearFilters}
+        />
+      )}
 
       {initialLoading || (loading && photos.length === 0) ? (
         <GallerySkeleton />
@@ -150,7 +142,20 @@ export default function PhotoGallery({ initialQuery = "" }: PhotoGalleryProps) {
         </MasonryGrid>
       ) : (
         <div className="py-12 text-center text-body-large text-on-surface-variant">
-          No photos found
+          {initialQuery && hasFilters ? (
+            <>
+              <p>No photos match these filters.</p>
+              <button
+                type="button"
+                onClick={clearFilters}
+                className="btn-primary mx-auto mt-4"
+              >
+                Clear filters
+              </button>
+            </>
+          ) : (
+            "No photos found"
+          )}
         </div>
       )}
 

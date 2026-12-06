@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect, useCallback } from "react";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, Download } from "lucide-react";
 
 interface DownloadMenuProps {
   downloads: { label: string; url: string }[];
@@ -29,12 +29,13 @@ export default function DownloadMenu({ downloads }: DownloadMenuProps) {
       <div className="split-btn inline-flex h-10 items-center overflow-hidden rounded-full bg-primary text-on-primary">
         <a
           href={downloads[0]?.url || "#"}
-          target="_blank"
           rel="noopener"
           download
-          className="grid h-full place-items-center border-r border-outline-variant px-4"
+          aria-label="Download"
+          className="grid h-full place-items-center border-r border-outline-variant px-3 sm:px-4"
         >
-          <span className="text-label-large">Download</span>
+          <Download size={20} aria-hidden="true" className="sm:hidden" />
+          <span className="hidden text-label-large sm:inline">Download</span>
         </a>
         <button
           onClick={toggle}
@@ -51,7 +52,6 @@ export default function DownloadMenu({ downloads }: DownloadMenuProps) {
             <a
               key={d.url}
               href={d.url}
-              target="_blank"
               rel="noopener"
               download
               className="flex h-12 items-center px-3 text-label-large text-on-surface hover:bg-on-surface/8"

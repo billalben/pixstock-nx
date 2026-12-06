@@ -5,6 +5,7 @@ import { Play } from "lucide-react";
 import type { PexelsVideo } from "@/types/pexels";
 import FavoriteButton from "./FavoriteButton";
 import { openLightbox, type LightboxItem } from "@/lib/lightbox-store";
+import { pickPreviewFile } from "@/lib/download";
 
 interface VideoCardProps {
   video: PexelsVideo;
@@ -12,15 +13,13 @@ interface VideoCardProps {
 }
 
 export default function VideoCard({ video, lightboxItems }: VideoCardProps) {
-  const { id, width, height, image, video_files } = video;
+  const { id, width, height, image } = video;
   const videoRef = useRef<HTMLVideoElement>(null);
   const [loaded, setLoaded] = useState(false);
   const badgeRef = useRef<HTMLDivElement>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
-  const sdVideo =
-    video_files.find((f) => f.quality === "sd" && f.width < 1000) ||
-    video_files[0];
+  const sdVideo = pickPreviewFile(video);
 
   useEffect(() => {
     return () => clearTimeout(timerRef.current);
@@ -79,7 +78,9 @@ export default function VideoCard({ video, lightboxItems }: VideoCardProps) {
           className={`h-full w-full scale-105 object-cover ${loaded ? "opacity-100" : "opacity-0"}`}
           onLoadedData={() => setLoaded(true)}
         >
-          <source src={sdVideo.link} type={sdVideo.file_type} />
+          {sdVideo && (
+            <source src={sdVideo.link} type={sdVideo.file_type} />
+          )}
         </video>
         <img
           src={image}

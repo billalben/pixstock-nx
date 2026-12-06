@@ -197,6 +197,25 @@
 }
 
 @layer base {
+  /*
+   * Horizontal page gutter shared by the header, banner and .container.
+   * Header icon buttons are 48px with the glyph inset 12px, so the header uses
+   * (gutter - 12px) to line its icons up with the content edge.
+   */
+  :root {
+    --gutter: 20px;
+  }
+  @media (width >= 48rem) {
+    :root {
+      --gutter: 28px;
+    }
+  }
+  @media (width >= 80rem) {
+    :root {
+      --gutter: 36px;
+    }
+  }
+
   html {
     font-size: 93.75%;
     scroll-behavior: smooth;
@@ -226,6 +245,82 @@
 
 /* Custom component classes */
 @layer components {
+  /* Text link with a line that grows in underneath on hover/focus */
+  .link-underline {
+    position: relative;
+    display: inline-block;
+    color: var(--_primary);
+    outline: none;
+  }
+  .link-underline::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -2px;
+    height: 1.5px;
+    border-radius: 9999px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 200ms ease;
+  }
+  .link-underline:hover::after,
+  .link-underline:focus-visible::after {
+    transform: scaleX(1);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .link-underline::after {
+      transition: none;
+    }
+  }
+
+  /* Video player range inputs (seek + volume) */
+  .video-range {
+    appearance: none;
+    height: 16px;
+    margin: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+  .video-range::-webkit-slider-runnable-track {
+    height: 4px;
+    border-radius: 9999px;
+    background: transparent;
+  }
+  .video-range::-moz-range-track {
+    height: 4px;
+    border-radius: 9999px;
+    background: transparent;
+  }
+  .video-range-track::-webkit-slider-runnable-track {
+    background: rgb(255 255 255 / 0.35);
+  }
+  .video-range-track::-moz-range-track {
+    background: rgb(255 255 255 / 0.35);
+  }
+  .video-range::-webkit-slider-thumb {
+    appearance: none;
+    width: 12px;
+    height: 12px;
+    margin-top: -4px;
+    border: none;
+    border-radius: 9999px;
+    background: #fff;
+  }
+  .video-range::-moz-range-thumb {
+    width: 12px;
+    height: 12px;
+    border: none;
+    border-radius: 9999px;
+    background: #fff;
+  }
+  .video-range:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+    border-radius: 9999px;
+  }
+
   .icon-btn {
     color: var(--_on-surface-variant);
     min-width: 48px;
@@ -371,10 +466,10 @@
   .banner {
     display: flex;
     gap: 16px;
-    padding-inline: 16px;
-    padding-block-end: 18px;
-    margin-block-end: 24px;
+    padding-inline: var(--gutter);
+    scroll-padding-inline: var(--gutter);
     overflow-x: auto;
+    scrollbar-width: none;
     scroll-snap-type: inline mandatory;
     scroll-snap-stop: always;
     overscroll-behavior-x: contain;
@@ -395,21 +490,7 @@
   }
 
   .banner::-webkit-scrollbar {
-    height: 6px;
-  }
-
-  .banner::-webkit-scrollbar-track {
-    background-color: var(--_surface-variant);
-    border-radius: 9999px;
-  }
-
-  .banner::-webkit-scrollbar-thumb {
-    background-color: var(--_on-surface-variant);
-    border-radius: 9999px;
-  }
-
-  .banner::-webkit-scrollbar-button {
-    width: calc(25% - 28px);
+    display: none;
   }
 
   .banner-card {
@@ -506,17 +587,14 @@
 
   .banner-card.primary .banner-grid-item {
     background-color: var(--_on-primary-container);
-    box-shadow: 0 2px 2px -1px rgb(var(--_on-primary-container-rgb));
   }
 
   .banner-card.secondary .banner-grid-item {
     background-color: var(--_on-secondary-container);
-    box-shadow: 0 2px 2px -1px rgb(var(--_on-secondary-container-rgb));
   }
 
   .banner-card.tertiary .banner-grid-item {
     background-color: var(--_on-tertiary-container);
-    box-shadow: 0 2px 2px -1px rgb(var(--_on-tertiary-container-rgb));
   }
 
   .banner-content {
@@ -601,11 +679,10 @@
   }
 }
 
+/* Full-width content that lines up with the header (see --gutter). */
 @utility container {
-  padding-inline: 24px;
+  padding-inline: var(--gutter);
   margin-inline: auto;
   width: 100%;
-  @media (width >= 1240px) {
-    max-width: 1128px;
-  }
+  max-width: none;
 }

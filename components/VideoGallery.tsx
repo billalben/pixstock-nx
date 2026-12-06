@@ -8,7 +8,7 @@ import FilterBar from "@/components/FilterBar";
 import GallerySkeleton from "@/components/GallerySkeleton";
 import ErrorState from "@/components/ErrorState";
 import { getFriendlyError } from "@/lib/error-messages";
-import { useDebouncedValue } from "@/hooks/useDebouncedValue";
+import { useUrlFilters } from "@/hooks/useUrlFilters";
 import type { PexelsVideo } from "@/types/pexels";
 
 interface VideoGalleryProps {
@@ -22,13 +22,15 @@ export default function VideoGallery({ initialQuery = "" }: VideoGalleryProps) {
   const [loading, setLoading] = useState(false);
   const [initialLoading, setInitialLoading] = useState(true);
   const [errorStatus, setErrorStatus] = useState<number | null>(null);
-  const [orientation, setOrientation] = useState("");
-  const [size, setSize] = useState("");
   const initialQueryRef = useRef(initialQuery);
   const abortRef = useRef<AbortController | null>(null);
-  const isFirstRender = useRef(true);
 
-  const filterKey = useDebouncedValue(`${orientation}|${size}`, 300);
+  const { filters, setFilter, clearFilters, hasFilters } = useUrlFilters({
+    allowColor: false,
+  });
+  // Popular videos can't be filtered, so filters only apply to searches.
+  const orientation = initialQuery ? filters.orientation : "";
+  const size = initialQuery ? filters.size : "";
 
   const fetchVideos = useCallback(
     async (
@@ -80,21 +82,14 @@ export default function VideoGallery({ initialQuery = "" }: VideoGalleryProps) {
     [],
   );
 
+  // Fetch page 1 on mount and whenever the URL filters change.
   useEffect(() => {
-    const [ori, sz] = filterKey.split("|");
-
-    if (isFirstRender.current) {
-      isFirstRender.current = false;
-      fetchVideos(1, initialQueryRef.current, ori, sz, true);
-      return;
-    }
-
     setPage(1);
     setVideos([]);
     setHasMore(true);
     setErrorStatus(null);
-    fetchVideos(1, initialQueryRef.current, ori, sz, true);
-  }, [filterKey, fetchVideos]);
+    fetchVideos(1, initialQueryRef.current, orientation, size, true);
+  }, [orientation, size, fetchVideos]);
 
   useEffect(() => {
     return () => abortRef.current?.abort();
@@ -117,15 +112,14 @@ export default function VideoGallery({ initialQuery = "" }: VideoGalleryProps) {
 
   return (
     <>
-      <FilterBar
-        orientation={orientation}
-        onOrientationChange={setOrientation}
-        size={size}
-        onSizeChange={setSize}
-        color=""
-        onColorChange={() => {}}
-        showColor={false}
-      />
+      {initialQuery && (
+        <FilterBar
+          filters={filters}
+          onChange={setFilter}
+          onClearAll={clearFilters}
+          showColor={false}
+        />
+      )}
 
       {initialLoading || (loading && videos.length === 0) ? (
         <GallerySkeleton />
@@ -139,7 +133,20 @@ export default function VideoGallery({ initialQuery = "" }: VideoGalleryProps) {
         </MasonryGrid>
       ) : (
         <div className="py-12 text-center text-body-large text-on-surface-variant">
-          No videos found
+          {initialQuery && hasFilters ? (
+            <>
+              <p>No videos match these filters.</p>
+              <button
+                type="button"
+                onClick={clearFilters}
+                className="btn-primary mx-auto mt-4"
+              >
+                Clear filters
+              </button>
+            </>
+          ) : (
+            "No videos found"
+          )}
         </div>
       )}
 

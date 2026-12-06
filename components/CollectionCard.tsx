@@ -11,7 +11,7 @@ export default function CollectionCard({ collection }: CollectionCardProps) {
   return (
     <div className="group relative flex h-18 items-center justify-between border-b border-outline-variant px-4">
       <div>
-        <h3 className="max-w-60 truncate text-body-large text-on-surface">
+        <h3 className="max-w-60 truncate text-body-large text-on-surface underline-offset-4 group-focus-within:underline group-hover:underline">
           {title}
         </h3>
         <p className="text-body-medium text-on-surface-variant">

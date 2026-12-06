@@ -115,7 +115,7 @@ export default function Header() {
 
       {/* Top App Bar */}
       <header
-        className={`fixed top-0 right-0 left-0 z-20 flex h-16 items-center px-1 transition-colors ${scrolled ? "bg-surface-container" : "bg-surface"} xl:left-90 xl:bg-background`}
+        className={`fixed top-0 right-0 left-0 z-20 flex h-16 items-center px-[calc(var(--gutter)-12px)] bg-surface transition-shadow ${scrolled ? "shadow-[0_1px_0_var(--_outline-variant)]" : ""} xl:left-90 xl:bg-background`}
       >
         <button
           className="icon-btn xl:hidden"
