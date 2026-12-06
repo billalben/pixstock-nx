@@ -12,6 +12,7 @@ import VideoCard from "@/components/VideoCard";
 import MasonryGrid from "@/components/MasonryGrid";
 import ErrorState from "@/components/ErrorState";
 import { getFriendlyError } from "@/lib/error-messages";
+import { titleFromVideoUrl, wordsFromVideoUrl } from "@/lib/video-title";
 import {
   pickVideoFile,
   videoFileLabel,
@@ -36,30 +37,21 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
   try {
     const video = await getVideoDetail(Number(id));
+    const title = titleFromVideoUrl(video.url) || "Video";
     return {
-      title: `Video by ${video.user.name} - Pixstock`,
-      description: `Stock video by ${video.user.name}`,
+      title: `${title} by ${video.user.name}`,
+      description: `${title}. Stock video by ${video.user.name}`,
     };
   } catch {
-    return { title: "Video - Pixstock" };
+    return { title: "Video" };
   }
-}
-
-/** "https://www.pexels.com/video/woman-walking-on-beach-857195/" -> "woman walking on beach" */
-function queryFromVideoUrl(url: string): string {
-  const slug = url.split("/").filter(Boolean).pop() ?? "";
-  return slug
-    .split("-")
-    .filter((part) => part && !/^\d+$/.test(part))
-    .join(" ")
-    .trim();
 }
 
 async function getSimilarVideos(video: PexelsVideo): Promise<PexelsVideo[]> {
   const exclude = (list: PexelsVideo[]) =>
     list.filter((v) => v.id !== video.id).slice(0, 9);
 
-  const query = queryFromVideoUrl(video.url);
+  const query = wordsFromVideoUrl(video.url);
   if (query) {
     try {
       const { videos } = await searchVideos(query, 1, 12);
@@ -169,7 +161,7 @@ export default async function VideoDetailPage({ params }: Props) {
           {/* Detail Info */}
           <div>
             <h1 className="mt-8 mb-4 text-title-large md:text-headline-medium xl:mt-10">
-              Video Detail
+              {titleFromVideoUrl(video.url) || "Video Detail"}
             </h1>
 
             <div className="space-y-2">

@@ -33,11 +33,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   try {
     const photo = await getPhotoDetail(Number(id));
     return {
-      title: `${photo.alt || "Photo"} by ${photo.photographer} - Pixstock`,
+      title: `${photo.alt || "Photo"} by ${photo.photographer}`,
       description: photo.alt || `Photo by ${photo.photographer}`,
     };
   } catch {
-    return { title: "Photo - Pixstock" };
+    return { title: "Photo" };
   }
 }
 
