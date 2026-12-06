@@ -1,40 +1,29 @@
 "use client";
 
-import { useState, useCallback, useEffect } from "react";
+import { useCallback } from "react";
+import { createPersistedStore, useStore } from "@/lib/create-store";
 
-const STORAGE_KEY = "search_history";
 const MAX_ITEMS = 5;
 
-function loadHistory(): string[] {
-  if (typeof window === "undefined") return [];
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    return parsed.items || [];
-  } catch {
-    return [];
-  }
-}
-
-function saveHistory(items: string[]) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify({ items }));
-}
+const historyStore = createPersistedStore<string[]>({
+  key: "search_history",
+  initial: [],
+  parse: (raw) => {
+    const items = (raw as { items?: unknown } | null)?.items;
+    return Array.isArray(items)
+      ? items.filter((item): item is string => typeof item === "string")
+      : [];
+  },
+  serialize: (items) => ({ items }),
+});
 
 export function useSearchHistory() {
-  const [history, setHistory] = useState<string[]>([]);
-
-  useEffect(() => {
-    setHistory(loadHistory());
-  }, []);
+  const history = useStore(historyStore);
 
   const addToHistory = useCallback((query: string) => {
-    setHistory((prev) => {
-      const filtered = prev.filter((item) => item !== query);
-      const next = [query, ...filtered].slice(0, MAX_ITEMS);
-      saveHistory(next);
-      return next;
-    });
+    historyStore.set((prev) =>
+      [query, ...prev.filter((item) => item !== query)].slice(0, MAX_ITEMS),
+    );
   }, []);
 
   return { history, addToHistory };

@@ -8,11 +8,13 @@ import {
 } from "@/lib/pexels";
 import PhotoCard from "@/features/photos/components/PhotoCard";
 import MasonryGrid from "@/components/ui/MasonryGrid";
-import DetailHeader from "@/components/layout/AppBar";
+import AppBar from "@/components/layout/AppBar";
+import DownloadMenu from "@/features/media/components/DownloadMenu";
+import FavoriteButton from "@/features/favorites/components/FavoriteButton";
 import FullscreenButton from "@/components/ui/FullscreenButton";
 import ErrorState from "@/components/ui/ErrorState";
 import { getFriendlyError } from "@/lib/errors";
-import { toDownloadUrl } from "@/features/videos/video-files";
+import { toDownloadUrl } from "@/features/media/download";
 import type { PexelsPhoto, PexelsPhotosResponse } from "@/types/pexels";
 
 interface Props {
@@ -106,11 +108,13 @@ export default async function PhotoDetailPage({ params }: Props) {
 
   return (
     <>
-      <DetailHeader
-        downloads={downloads}
-        favoriteType="photos"
-        favoriteId={photo.id}
-        favoriteData={photo}
+      <AppBar
+        actions={
+          <>
+            <DownloadMenu downloads={downloads} />
+            <FavoriteButton type="photos" id={photo.id} data={photo} />
+          </>
+        }
       />
 
       <main className="flex-1 pt-16">

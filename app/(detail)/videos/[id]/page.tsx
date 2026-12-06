@@ -6,7 +6,9 @@ import {
   searchVideos,
   PexelsError,
 } from "@/lib/pexels";
-import DetailHeader from "@/components/layout/AppBar";
+import AppBar from "@/components/layout/AppBar";
+import DownloadMenu from "@/features/media/components/DownloadMenu";
+import FavoriteButton from "@/features/favorites/components/FavoriteButton";
 import VideoPlayer from "@/features/videos/components/VideoPlayer";
 import VideoCard from "@/features/videos/components/VideoCard";
 import MasonryGrid from "@/components/ui/MasonryGrid";
@@ -122,11 +124,13 @@ export default async function VideoDetailPage({ params }: Props) {
 
   return (
     <>
-      <DetailHeader
-        downloads={downloads}
-        favoriteType="videos"
-        favoriteId={video.id}
-        favoriteData={video}
+      <AppBar
+        actions={
+          <>
+            <DownloadMenu downloads={downloads} />
+            <FavoriteButton type="videos" id={video.id} data={video} />
+          </>
+        }
       />
 
       <main className="flex-1 pt-16">

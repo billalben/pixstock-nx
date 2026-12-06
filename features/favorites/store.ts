@@ -1,105 +1,36 @@
 "use client";
 
+import { createPersistedStore } from "@/lib/create-store";
 import type { PexelsPhoto, PexelsVideo } from "@/types/pexels";
 
-export type FavoriteType = "photos" | "videos";
-
-export interface FavoritesStore {
+export interface Favorites {
   photos: Record<number, PexelsPhoto>;
   videos: Record<number, PexelsVideo>;
 }
 
-const STORAGE_KEY = "favorites";
+export type FavoriteType = keyof Favorites;
 
-const EMPTY_STORE: FavoritesStore = { photos: {}, videos: {} };
+const EMPTY: Favorites = { photos: {}, videos: {} };
 
-let snapshot: FavoritesStore | null = null;
-const listeners = new Set<() => void>();
+export const favoritesStore = createPersistedStore<Favorites>({
+  key: "favorites",
+  initial: EMPTY,
+  parse: (raw) => {
+    const value = (raw ?? {}) as Partial<Favorites>;
+    return { photos: value.photos ?? {}, videos: value.videos ?? {} };
+  },
+});
 
-function readStorage(): FavoritesStore {
-  if (typeof window === "undefined") return EMPTY_STORE;
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return EMPTY_STORE;
-    const parsed = JSON.parse(raw) as Partial<FavoritesStore>;
-    return {
-      photos: parsed.photos ?? {},
-      videos: parsed.videos ?? {},
-    };
-  } catch {
-    return EMPTY_STORE;
-  }
-}
-
-function writeStorage(store: FavoritesStore) {
-  if (typeof window === "undefined") return;
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
-  } catch {
-    // Ignore quota / privacy-mode failures.
-  }
-}
-
-function emit() {
-  for (const listener of listeners) listener();
-}
-
-function replaceSnapshot(next: FavoritesStore) {
-  snapshot = next;
-  emit();
-}
-
-function handleStorage(event: StorageEvent) {
-  if (event.key !== null && event.key !== STORAGE_KEY) return;
-  snapshot = readStorage();
-  emit();
-}
-
-export function getSnapshot(): FavoritesStore {
-  if (snapshot === null) snapshot = readStorage();
-  return snapshot;
-}
-
-export function getServerSnapshot(): FavoritesStore {
-  return EMPTY_STORE;
-}
-
-export function subscribe(listener: () => void): () => void {
-  listeners.add(listener);
-
-  if (typeof window !== "undefined" && listeners.size === 1) {
-    window.addEventListener("storage", handleStorage);
-  }
-
-  return () => {
-    listeners.delete(listener);
-    if (typeof window !== "undefined" && listeners.size === 0) {
-      window.removeEventListener("storage", handleStorage);
-    }
-  };
-}
-
-export function isFavorite(type: FavoriteType, id: number): boolean {
-  return Boolean(getSnapshot()[type][id]);
-}
-
-export function toggle(
-  type: FavoriteType,
+/** Removes the item if saved, otherwise saves `data` under `id`. */
+export function toggleFavorite<K extends FavoriteType>(
+  type: K,
   id: number,
-  data?: PexelsPhoto | PexelsVideo,
+  data?: Favorites[K][number],
 ) {
-  const current = getSnapshot();
-  const next: FavoritesStore = {
-    photos: { ...current.photos },
-    videos: { ...current.videos },
-  };
-
-  if (next[type][id]) {
-    delete next[type][id];
-  } else if (data) {
-    (next[type] as Record<number, PexelsPhoto | PexelsVideo>)[id] = data;
-  }
-
-  writeStorage(next);
-  replaceSnapshot(next);
+  favoritesStore.set((current) => {
+    const bucket = { ...current[type] } as Record<number, unknown>;
+    if (bucket[id]) delete bucket[id];
+    else if (data) bucket[id] = data;
+    return { ...current, [type]: bucket };
+  });
 }

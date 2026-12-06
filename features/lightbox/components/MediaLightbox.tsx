@@ -4,7 +4,6 @@ import {
   useCallback,
   useEffect,
   useRef,
-  useSyncExternalStore,
   type CSSProperties,
   type KeyboardEvent,
 } from "react";
@@ -20,13 +19,12 @@ import {
 import FullscreenButton from "@/components/ui/FullscreenButton";
 import {
   closeLightbox,
-  getServerSnapshot,
-  getSnapshot,
   navigateLightbox,
-  subscribe,
+  useLightbox,
   type LightboxItem,
 } from "@/features/lightbox/store";
-import { pickVideoFile, toDownloadUrl } from "@/features/videos/video-files";
+import { toDownloadUrl } from "@/features/media/download";
+import { pickVideoFile } from "@/features/videos/video-files";
 
 const FOCUSABLE_SELECTOR =
   'a[href], button:not([disabled]), video, [tabindex]:not([tabindex="-1"])';
@@ -59,7 +57,7 @@ function fitStyle(width: number, height: number): CSSProperties {
 }
 
 export default function MediaLightbox() {
-  const state = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+  const state = useLightbox();
   const pathname = usePathname();
 
   // The lightbox lives in the root layout, so close it on any route change

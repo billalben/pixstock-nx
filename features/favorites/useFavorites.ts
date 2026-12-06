@@ -1,38 +1,19 @@
 "use client";
 
-import { useCallback, useSyncExternalStore } from "react";
-import type { PexelsPhoto, PexelsVideo } from "@/types/pexels";
+import { useStore } from "@/lib/create-store";
 import {
-  getServerSnapshot,
-  getSnapshot,
-  subscribe,
-  toggle,
+  favoritesStore,
+  toggleFavorite,
   type FavoriteType,
 } from "@/features/favorites/store";
 
 export function useFavorites() {
-  const favorites = useSyncExternalStore(
-    subscribe,
-    getSnapshot,
-    getServerSnapshot,
-  );
+  const favorites = useStore(favoritesStore);
 
-  const isFavorite = useCallback(
-    (type: FavoriteType, id: number) => Boolean(favorites[type][id]),
-    [favorites],
-  );
-
-  const toggleFavorite = useCallback(
-    (type: FavoriteType, id: number, data?: PexelsPhoto | PexelsVideo) => {
-      toggle(type, id, data);
-    },
-    [],
-  );
-
-  const getFavoritesByType = useCallback(
-    (type: FavoriteType) => Object.values(favorites[type]),
-    [favorites],
-  );
-
-  return { favorites, isFavorite, toggleFavorite, getFavoritesByType };
+  return {
+    favorites,
+    isFavorite: (type: FavoriteType, id: number) =>
+      Boolean(favorites[type][id]),
+    toggleFavorite,
+  };
 }

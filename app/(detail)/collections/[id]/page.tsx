@@ -4,7 +4,7 @@ import { getCollectionMedia, PexelsError } from "@/lib/pexels";
 import PhotoCard from "@/features/photos/components/PhotoCard";
 import VideoCard from "@/features/videos/components/VideoCard";
 import MasonryGrid from "@/components/ui/MasonryGrid";
-import CollectionDetailHeader from "@/components/CollectionDetailHeader";
+import AppBar from "@/components/layout/AppBar";
 import ErrorState from "@/components/ui/ErrorState";
 import { getFriendlyError } from "@/lib/errors";
 import type {
@@ -61,7 +61,7 @@ export default async function CollectionDetailPage({
       loadError instanceof PexelsError ? loadError.status : undefined;
     return (
       <>
-        <CollectionDetailHeader title={title} />
+        <AppBar title={title || "Collection"} />
         <main className="flex-1 pt-16">
           <div className="container">
             <ErrorState {...getFriendlyError(status)} />
@@ -78,7 +78,7 @@ export default async function CollectionDetailPage({
 
   return (
     <>
-      <CollectionDetailHeader title={title} />
+      <AppBar title={title || "Collection"} />
 
       <main className="flex-1 pt-16">
         <div className="container">

@@ -1,109 +1,87 @@
 "use client";
 
-import { useRef, useState, useCallback, useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Play } from "lucide-react";
-import type { PexelsVideo } from "@/types/pexels";
-import FavoriteButton from "@/features/favorites/components/FavoriteButton";
-import { openLightbox, type LightboxItem } from "@/features/lightbox/store";
+import MediaCard from "@/features/media/components/MediaCard";
+import { openLightboxAt } from "@/features/lightbox/store";
 import { pickPreviewFile } from "@/features/videos/video-files";
+import type { PexelsVideo } from "@/types/pexels";
+
+const HOVER_PLAY_DELAY_MS = 500;
 
 interface VideoCardProps {
   video: PexelsVideo;
+  /** Videos the lightbox can page through (defaults to just this one). */
   lightboxItems?: PexelsVideo[];
 }
 
 export default function VideoCard({ video, lightboxItems }: VideoCardProps) {
   const { id, width, height, image } = video;
   const videoRef = useRef<HTMLVideoElement>(null);
+  const timerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
   const [loaded, setLoaded] = useState(false);
-  const badgeRef = useRef<HTMLDivElement>(null);
-  const timerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const [previewing, setPreviewing] = useState(false);
 
-  const sdVideo = pickPreviewFile(video);
+  const preview = pickPreviewFile(video);
 
-  useEffect(() => {
-    return () => clearTimeout(timerRef.current);
-  }, []);
+  useEffect(() => () => clearTimeout(timerRef.current), []);
 
-  const handlePointerOver = useCallback(() => {
+  const startPreview = () => {
     timerRef.current = setTimeout(() => {
-      const badge = badgeRef.current;
-      if (badge) badge.style.display = "none";
-      const v = videoRef.current;
-      if (v) {
-        v.play().catch(() => {});
-      }
-    }, 500);
-  }, []);
+      setPreviewing(true);
+      videoRef.current?.play().catch(() => {});
+    }, HOVER_PLAY_DELAY_MS);
+  };
 
-  const handlePointerOut = useCallback(() => {
+  const stopPreview = () => {
     clearTimeout(timerRef.current);
-    const badge = badgeRef.current;
-    if (badge) badge.style.display = "grid";
-    const v = videoRef.current;
-    if (v) {
-      v.pause();
-      v.currentTime = 0;
+    setPreviewing(false);
+    const el = videoRef.current;
+    if (el) {
+      el.pause();
+      el.currentTime = 0;
     }
-  }, []);
-
-  const handleOpen = useCallback(() => {
-    const list =
-      lightboxItems && lightboxItems.length > 0 ? lightboxItems : [video];
-    const items: LightboxItem[] = list.map((v) => ({ type: "video", data: v }));
-    const index = Math.max(
-      0,
-      list.findIndex((v) => v.id === video.id),
-    );
-    openLightbox(items, index);
-  }, [lightboxItems, video]);
+  };
 
   return (
-    <div
-      className="card mb-2 break-inside-avoid bg-surface-container-highest md:mb-3"
-      onPointerOver={handlePointerOver}
-      onPointerOut={handlePointerOut}
-    >
-      <div
-        className="relative w-full"
-        style={{ aspectRatio: `${width} / ${height}` }}
-      >
-        <video
-          ref={videoRef}
-          poster={image}
-          muted
-          loop
-          preload="none"
-          playsInline
-          className={`h-full w-full scale-105 object-cover ${loaded ? "opacity-100" : "opacity-0"}`}
-          onLoadedData={() => setLoaded(true)}
+    <MediaCard
+      width={width}
+      height={height}
+      label={`View video ${id}`}
+      onOpen={() => openLightboxAt("video", video, lightboxItems)}
+      favorite={{ type: "videos", data: video }}
+      className="bg-surface-container-highest"
+      onPointerOver={startPreview}
+      onPointerOut={stopPreview}
+      overlay={
+        <div
+          className="card-play-badge"
+          style={previewing ? { display: "none" } : undefined}
         >
-          {sdVideo && <source src={sdVideo.link} type={sdVideo.file_type} />}
-        </video>
-        <img
-          src={image}
-          alt=""
-          width={width}
-          height={height}
-          className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-400 ${loaded ? "opacity-0" : "opacity-100"}`}
-          loading="lazy"
-        />
-
-        <button
-          type="button"
-          onClick={handleOpen}
-          className="absolute inset-0 z-1 cursor-zoom-in"
-          aria-label={`View video ${id}`}
-        />
-      </div>
-
-      <div ref={badgeRef} className="card-play-badge">
-        <Play size={16} />
-      </div>
-
-      <div className="card-favorite-bar absolute right-0 bottom-0 left-0 z-2 flex justify-end bg-linear-to-t from-black/75 to-transparent p-1.25">
-        <FavoriteButton type="videos" id={id} data={video} small />
-      </div>
-    </div>
+          <Play size={16} />
+        </div>
+      }
+    >
+      <video
+        ref={videoRef}
+        poster={image}
+        muted
+        loop
+        preload="none"
+        playsInline
+        className={`h-full w-full scale-105 object-cover ${loaded ? "opacity-100" : "opacity-0"}`}
+        onLoadedData={() => setLoaded(true)}
+      >
+        {preview && <source src={preview.link} type={preview.file_type} />}
+      </video>
+      <img
+        src={image}
+        alt=""
+        width={width}
+        height={height}
+        className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-400 ${loaded ? "opacity-0" : "opacity-100"}`}
+        loading="lazy"
+      />
+    </MediaCard>
   );
 }

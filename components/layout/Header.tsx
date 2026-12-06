@@ -11,10 +11,9 @@ import {
   Heart,
   ArrowLeft,
   Menu,
-  Sun,
-  Moon,
 } from "lucide-react";
-import { useTheme } from "@/features/theme/ThemeProvider";
+import Logo from "@/components/layout/Logo";
+import ThemeToggle from "@/features/theme/ThemeToggle";
 import SearchBar from "@/features/search/components/SearchBar";
 
 const NAV_ITEMS = [
@@ -29,7 +28,6 @@ const DETAIL_PATTERN = /^\/((photos|videos)\/\d+|collections\/.+)$/;
 
 export default function Header() {
   const pathname = usePathname();
-  const { theme, toggleTheme } = useTheme();
   const [navOpen, setNavOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
@@ -74,12 +72,7 @@ export default function Header() {
             >
               <ArrowLeft size={24} />
             </button>
-            <Link
-              href="/"
-              className="text-[2.6rem] leading-7 font-medium tracking-[-0.5px] text-primary"
-            >
-              Pixstock
-            </Link>
+            <Logo className="text-[2.6rem] leading-7" />
           </div>
         </div>
 
@@ -125,12 +118,7 @@ export default function Header() {
           <Menu size={24} />
         </button>
 
-        <Link
-          href="/"
-          className="mx-1 text-[2.6rem] font-medium text-primary xl:hidden"
-        >
-          Pixstock
-        </Link>
+        <Logo className="mx-1 text-[2.6rem] xl:hidden" />
 
         <div className="mx-2 flex flex-1 justify-end md:justify-center">
           <Suspense fallback={null}>
@@ -138,13 +126,7 @@ export default function Header() {
           </Suspense>
         </div>
 
-        <button
-          className="icon-btn theme-btn"
-          onClick={toggleTheme}
-          aria-label="Switch theme"
-        >
-          {theme === "dark" ? <Sun size={24} /> : <Moon size={24} />}
-        </button>
+        <ThemeToggle />
       </header>
 
       <div className="h-16 xl:ml-90" />
