@@ -5,7 +5,7 @@ import CollectionCard from "@/components/CollectionCard";
 import InfiniteScroll from "@/components/InfiniteScroll";
 import CollectionListSkeleton from "@/components/CollectionListSkeleton";
 import ErrorState from "@/components/ErrorState";
-import { getFriendlyError } from "@/lib/error-messages";
+import { getFriendlyError } from "@/lib/errors";
 import type { PexelsCollection } from "@/types/pexels";
 
 export default function CollectionGallery() {

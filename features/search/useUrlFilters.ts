@@ -7,7 +7,7 @@ import {
   parseFilters,
   type FilterKey,
   type Filters,
-} from "@/lib/filters";
+} from "@/features/search/filters";
 
 /**
  * Search filters stored in the URL (`?orientation=&size=&color=`).

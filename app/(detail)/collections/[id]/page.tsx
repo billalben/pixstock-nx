@@ -6,8 +6,12 @@ import VideoCard from "@/components/VideoCard";
 import MasonryGrid from "@/components/MasonryGrid";
 import CollectionDetailHeader from "@/components/CollectionDetailHeader";
 import ErrorState from "@/components/ErrorState";
-import { getFriendlyError } from "@/lib/error-messages";
-import type { CollectionMediaItem, PexelsPhoto, PexelsVideo } from "@/types/pexels";
+import { getFriendlyError } from "@/lib/errors";
+import type {
+  CollectionMediaItem,
+  PexelsPhoto,
+  PexelsVideo,
+} from "@/types/pexels";
 
 interface Props {
   params: Promise<{ id: string }>;
@@ -43,7 +47,7 @@ export default async function CollectionDetailPage({
   let loadError: unknown = null;
 
   try {
-    const data = await getCollectionMedia(id, 1, 60);
+    const data = await getCollectionMedia(id, { page: 1, perPage: 60 });
     media = data.media || [];
   } catch (error) {
     loadError = error;
@@ -53,7 +57,8 @@ export default async function CollectionDetailPage({
     if (loadError instanceof PexelsError && loadError.status === 404) {
       notFound();
     }
-    const status = loadError instanceof PexelsError ? loadError.status : undefined;
+    const status =
+      loadError instanceof PexelsError ? loadError.status : undefined;
     return (
       <>
         <CollectionDetailHeader title={title} />

@@ -15,7 +15,7 @@ import GallerySkeleton from "@/components/GallerySkeleton";
 import CollectionListSkeleton from "@/components/CollectionListSkeleton";
 import BannerSection from "@/components/BannerSection";
 import ErrorState from "@/components/ErrorState";
-import { getFriendlyError } from "@/lib/error-messages";
+import { getFriendlyError } from "@/lib/errors";
 import type {
   PexelsCollection,
   PexelsPhoto,
@@ -38,7 +38,7 @@ async function FeaturedPhotos() {
   let loadError: unknown = null;
 
   try {
-    photos = (await getCuratedPhotos(1, 10)).photos;
+    photos = (await getCuratedPhotos({ page: 1, perPage: 10 })).photos;
   } catch (error) {
     loadError = error;
   }
@@ -69,7 +69,7 @@ async function PopularVideos() {
   let loadError: unknown = null;
 
   try {
-    videos = (await getPopularVideos(1, 16)).videos;
+    videos = (await getPopularVideos({ page: 1, perPage: 16 })).videos;
   } catch (error) {
     loadError = error;
   }
@@ -100,7 +100,8 @@ async function FeaturedCollections() {
   let loadError: unknown = null;
 
   try {
-    collections = (await getFeaturedCollections(1, 18)).collections;
+    collections = (await getFeaturedCollections({ page: 1, perPage: 18 }))
+      .collections;
   } catch (error) {
     loadError = error;
   }

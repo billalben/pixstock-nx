@@ -11,7 +11,7 @@ import VideoPlayer from "@/components/VideoPlayer";
 import VideoCard from "@/components/VideoCard";
 import MasonryGrid from "@/components/MasonryGrid";
 import ErrorState from "@/components/ErrorState";
-import { getFriendlyError } from "@/lib/error-messages";
+import { getFriendlyError } from "@/lib/errors";
 import { titleFromVideoUrl, wordsFromVideoUrl } from "@/lib/video-title";
 import {
   pickVideoFile,
@@ -26,7 +26,7 @@ interface Props {
 
 export async function generateStaticParams() {
   try {
-    const { videos } = await getPopularVideos(1, 16);
+    const { videos } = await getPopularVideos({ page: 1, perPage: 16 });
     return videos.map((video) => ({ id: String(video.id) }));
   } catch {
     return [];
@@ -54,7 +54,7 @@ async function getSimilarVideos(video: PexelsVideo): Promise<PexelsVideo[]> {
   const query = wordsFromVideoUrl(video.url);
   if (query) {
     try {
-      const { videos } = await searchVideos(query, 1, 12);
+      const { videos } = await searchVideos({ query: query, perPage: 12 });
       const similar = exclude(videos);
       if (similar.length > 0) return similar;
     } catch {
@@ -63,7 +63,7 @@ async function getSimilarVideos(video: PexelsVideo): Promise<PexelsVideo[]> {
   }
 
   try {
-    const { videos } = await getPopularVideos(1, 12);
+    const { videos } = await getPopularVideos({ page: 1, perPage: 12 });
     return exclude(videos);
   } catch {
     return [];

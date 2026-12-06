@@ -7,8 +7,8 @@ import InfiniteScroll from "@/components/InfiniteScroll";
 import FilterBar from "@/components/FilterBar";
 import GallerySkeleton from "@/components/GallerySkeleton";
 import ErrorState from "@/components/ErrorState";
-import { getFriendlyError } from "@/lib/error-messages";
-import { useUrlFilters } from "@/hooks/useUrlFilters";
+import { getFriendlyError } from "@/lib/errors";
+import { useUrlFilters } from "@/features/search/useUrlFilters";
 import type { PexelsPhoto } from "@/types/pexels";
 
 interface PhotoGalleryProps {

@@ -3,8 +3,7 @@
 import type { PexelsPhoto, PexelsVideo } from "@/types/pexels";
 
 export type LightboxItem =
-  | { type: "photo"; data: PexelsPhoto }
-  | { type: "video"; data: PexelsVideo };
+  { type: "photo"; data: PexelsPhoto } | { type: "video"; data: PexelsVideo };
 
 export interface LightboxState {
   items: LightboxItem[];

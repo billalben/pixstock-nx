@@ -11,7 +11,7 @@ import MasonryGrid from "@/components/MasonryGrid";
 import DetailHeader from "@/components/DetailHeader";
 import FullscreenButton from "@/components/FullscreenButton";
 import ErrorState from "@/components/ErrorState";
-import { getFriendlyError } from "@/lib/error-messages";
+import { getFriendlyError } from "@/lib/errors";
 import { toDownloadUrl } from "@/lib/download";
 import type { PexelsPhoto, PexelsPhotosResponse } from "@/types/pexels";
 
@@ -21,7 +21,7 @@ interface Props {
 
 export async function generateStaticParams() {
   try {
-    const { photos } = await getCuratedPhotos(1, 12);
+    const { photos } = await getCuratedPhotos({ page: 1, perPage: 12 });
     return photos.map((photo) => ({ id: String(photo.id) }));
   } catch {
     return [];
@@ -55,7 +55,10 @@ export default async function PhotoDetailPage({ params }: Props) {
     photo = await getPhotoDetail(photoId);
 
     try {
-      similar = await searchPhotos(photo.alt || "nature", 1, 12);
+      similar = await searchPhotos({
+        query: photo.alt || "nature",
+        perPage: 12,
+      });
     } catch {
       similar = null;
     }

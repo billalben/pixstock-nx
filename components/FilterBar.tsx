@@ -9,7 +9,7 @@ import {
   type FilterKey,
   type FilterOption,
   type Filters,
-} from "@/lib/filters";
+} from "@/features/search/filters";
 
 interface FilterBarProps {
   filters: Filters;

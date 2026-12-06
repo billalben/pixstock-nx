@@ -32,3 +32,20 @@ export function getFriendlyError(status?: number): FriendlyError {
     message: "We couldn't load this content. Please try again.",
   };
 }
+
+/**
+ * HTTP status carried by an error, if any. Works for both `PexelsError`
+ * (server) and `ApiError` (browser) without importing either.
+ */
+export function statusOf(error: unknown): number | undefined {
+  if (typeof error === "object" && error !== null && "status" in error) {
+    const { status } = error as { status: unknown };
+    if (typeof status === "number") return status;
+  }
+  return undefined;
+}
+
+/** True when the error is a 404 from the Pexels API or our proxy. */
+export function isNotFound(error: unknown): boolean {
+  return statusOf(error) === 404;
+}
