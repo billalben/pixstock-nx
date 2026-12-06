@@ -8,6 +8,7 @@ import {
   type KeyboardEvent,
 } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { ChevronLeft, ChevronRight, ExternalLink, X } from "lucide-react";
 import FullscreenButton from "./FullscreenButton";
 import {
@@ -46,6 +47,13 @@ export default function MediaLightbox() {
     getSnapshot,
     getServerSnapshot,
   );
+  const pathname = usePathname();
+
+  // The lightbox lives in the root layout, so close it on any route change
+  // (e.g. "Open details", back/forward) instead of leaving it on top.
+  useEffect(() => {
+    closeLightbox();
+  }, [pathname]);
 
   if (!state) return null;
 
@@ -131,6 +139,7 @@ function LightboxOverlay({
           <div className="flex items-center gap-1">
             <Link
               href={detailsHref}
+              onClick={onClose}
               className="flex h-11 items-center gap-2 rounded-full bg-white/10 px-4 text-label-large text-white transition-colors hover:bg-white/20"
             >
               <span>Open details</span>
