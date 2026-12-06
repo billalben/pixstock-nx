@@ -226,6 +226,52 @@
 
 /* Custom component classes */
 @layer components {
+  /* Video player range inputs (seek + volume) */
+  .video-range {
+    appearance: none;
+    height: 16px;
+    margin: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+  .video-range::-webkit-slider-runnable-track {
+    height: 4px;
+    border-radius: 9999px;
+    background: transparent;
+  }
+  .video-range::-moz-range-track {
+    height: 4px;
+    border-radius: 9999px;
+    background: transparent;
+  }
+  .video-range-track::-webkit-slider-runnable-track {
+    background: rgb(255 255 255 / 0.35);
+  }
+  .video-range-track::-moz-range-track {
+    background: rgb(255 255 255 / 0.35);
+  }
+  .video-range::-webkit-slider-thumb {
+    appearance: none;
+    width: 12px;
+    height: 12px;
+    margin-top: -4px;
+    border: none;
+    border-radius: 9999px;
+    background: #fff;
+  }
+  .video-range::-moz-range-thumb {
+    width: 12px;
+    height: 12px;
+    border: none;
+    border-radius: 9999px;
+    background: #fff;
+  }
+  .video-range:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+    border-radius: 9999px;
+  }
+
   .icon-btn {
     color: var(--_on-surface-variant);
     min-width: 48px;
