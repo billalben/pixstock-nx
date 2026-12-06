@@ -5,6 +5,7 @@ import {
   useEffect,
   useRef,
   useSyncExternalStore,
+  type CSSProperties,
   type KeyboardEvent,
 } from "react";
 import Link from "next/link";
@@ -46,6 +47,15 @@ function trapFocus(event: KeyboardEvent<HTMLElement>, container: HTMLElement) {
     event.preventDefault();
     first.focus();
   }
+}
+
+/** Largest size with the media's aspect ratio that fits the container. */
+function fitStyle(width: number, height: number): CSSProperties {
+  const ratio = width / height;
+  return {
+    aspectRatio: `${width} / ${height}`,
+    width: `min(100cqw, calc(100cqh * ${ratio}))`,
+  };
 }
 
 export default function MediaLightbox() {
@@ -141,8 +151,9 @@ function LightboxOverlay({
         aria-hidden="true"
       />
 
-      <div className="pointer-events-none relative flex h-full flex-col">
-        <header className="pointer-events-auto flex items-center justify-between gap-2 p-2 text-white">
+      <div className="pointer-events-none absolute inset-0">
+        {/* Overlays the media so the media can be centered on the screen. */}
+        <header className="pointer-events-auto absolute inset-x-0 top-0 z-20 flex items-center justify-between gap-2 p-2 text-white">
           <span className="pl-2 text-label-large">
             {index + 1} / {items.length}
           </span>
@@ -183,7 +194,7 @@ function LightboxOverlay({
           </div>
         </header>
 
-        <div className="relative flex flex-1 items-center justify-center overflow-hidden p-2 pb-6">
+        <div className="absolute inset-0 flex items-center justify-center overflow-hidden px-2 py-16 md:px-20">
           {hasPrev && (
             <button
               type="button"
@@ -198,7 +209,7 @@ function LightboxOverlay({
           <div
             id="lightbox-media"
             key={index}
-            className="pointer-events-none flex h-full w-full items-center justify-center"
+            className="[container-type:size] pointer-events-none grid h-full w-full place-items-center"
           >
             {item.type === "photo" ? (
               <img
@@ -206,7 +217,8 @@ function LightboxOverlay({
                 alt={item.data.alt}
                 width={item.data.width}
                 height={item.data.height}
-                className="pointer-events-auto max-h-full max-w-full object-contain"
+                className="pointer-events-auto h-auto object-contain"
+                style={fitStyle(item.data.width, item.data.height)}
               />
             ) : (
               <video
@@ -216,10 +228,8 @@ function LightboxOverlay({
                 autoPlay
                 muted
                 playsInline
-                className="pointer-events-auto max-h-full max-w-full object-contain"
-                style={{
-                  aspectRatio: `${item.data.width} / ${item.data.height}`,
-                }}
+                className="pointer-events-auto h-auto bg-black object-contain"
+                style={fitStyle(item.data.width, item.data.height)}
               />
             )}
           </div>
