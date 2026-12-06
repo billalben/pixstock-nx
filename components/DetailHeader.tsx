@@ -36,12 +36,12 @@ export default function DetailHeader({
 
       <Link
         href="/"
-        className="text-[2.6rem] leading-7 font-medium tracking-[-0.5px] text-primary"
+        className="truncate text-[1.75rem] leading-7 font-medium tracking-[-0.5px] text-primary sm:text-[2.6rem]"
       >
         Pixstock
       </Link>
 
-      <div className="flex flex-1 items-center justify-end gap-1">
+      <div className="flex flex-1 shrink-0 items-center justify-end gap-1">
         <DownloadMenu downloads={downloads} />
         <FavoriteButton
           type={favoriteType}
