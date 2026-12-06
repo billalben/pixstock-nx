@@ -8,7 +8,7 @@ import {
   subscribe,
   toggle,
   type FavoriteType,
-} from "@/lib/favorites-store";
+} from "@/features/favorites/store";
 
 export function useFavorites() {
   const favorites = useSyncExternalStore(
@@ -23,11 +23,7 @@ export function useFavorites() {
   );
 
   const toggleFavorite = useCallback(
-    (
-      type: FavoriteType,
-      id: number,
-      data?: PexelsPhoto | PexelsVideo,
-    ) => {
+    (type: FavoriteType, id: number, data?: PexelsPhoto | PexelsVideo) => {
       toggle(type, id, data);
     },
     [],

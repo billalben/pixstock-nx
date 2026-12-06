@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import VideoGallery from "@/components/VideoGallery";
-import GallerySkeleton from "@/components/GallerySkeleton";
+import VideoGallery from "@/features/videos/components/VideoGallery";
+import GallerySkeleton from "@/components/ui/GallerySkeleton";
 
 export const metadata: Metadata = {
   title: "Videos - Pixstock",
@@ -23,7 +23,7 @@ export default async function VideosPage({ searchParams }: VideosPageProps) {
         </h1>
 
         <Suspense fallback={<GallerySkeleton />}>
-          <VideoGallery key={query} initialQuery={query} />
+          <VideoGallery key={query} query={query} />
         </Suspense>
       </div>
     </main>

@@ -3,9 +3,9 @@
 import { useRef, useState, useCallback, useEffect } from "react";
 import { Play } from "lucide-react";
 import type { PexelsVideo } from "@/types/pexels";
-import FavoriteButton from "./FavoriteButton";
-import { openLightbox, type LightboxItem } from "@/lib/lightbox-store";
-import { pickPreviewFile } from "@/lib/download";
+import FavoriteButton from "@/features/favorites/components/FavoriteButton";
+import { openLightbox, type LightboxItem } from "@/features/lightbox/store";
+import { pickPreviewFile } from "@/features/videos/video-files";
 
 interface VideoCardProps {
   video: PexelsVideo;
@@ -78,9 +78,7 @@ export default function VideoCard({ video, lightboxItems }: VideoCardProps) {
           className={`h-full w-full scale-105 object-cover ${loaded ? "opacity-100" : "opacity-0"}`}
           onLoadedData={() => setLoaded(true)}
         >
-          {sdVideo && (
-            <source src={sdVideo.link} type={sdVideo.file_type} />
-          )}
+          {sdVideo && <source src={sdVideo.link} type={sdVideo.file_type} />}
         </video>
         <img
           src={image}

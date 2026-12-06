@@ -1,6 +1,6 @@
 import type React from "react";
 import Link from "next/link";
-import DragScroll from "./DragScroll";
+import DragScroll from "@/components/ui/DragScroll";
 
 type BannerVariant = "primary" | "secondary" | "tertiary";
 

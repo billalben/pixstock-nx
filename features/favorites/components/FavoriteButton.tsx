@@ -2,7 +2,7 @@
 
 import { useRef, useCallback, type MouseEvent } from "react";
 import { Heart } from "lucide-react";
-import { useFavorites } from "@/hooks/useFavorites";
+import { useFavorites } from "@/features/favorites/useFavorites";
 import type { PexelsPhoto, PexelsVideo } from "@/types/pexels";
 
 interface FavoriteButtonProps {

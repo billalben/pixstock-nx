@@ -7,14 +7,14 @@ import {
   getFeaturedCollections,
   PexelsError,
 } from "@/lib/pexels";
-import PhotoCard from "@/components/PhotoCard";
-import VideoCard from "@/components/VideoCard";
-import CollectionCard from "@/components/CollectionCard";
-import MasonryGrid from "@/components/MasonryGrid";
-import GallerySkeleton from "@/components/GallerySkeleton";
-import CollectionListSkeleton from "@/components/CollectionListSkeleton";
-import BannerSection from "@/components/BannerSection";
-import ErrorState from "@/components/ErrorState";
+import PhotoCard from "@/features/photos/components/PhotoCard";
+import VideoCard from "@/features/videos/components/VideoCard";
+import CollectionCard from "@/features/collections/components/CollectionCard";
+import MasonryGrid from "@/components/ui/MasonryGrid";
+import GallerySkeleton from "@/components/ui/GallerySkeleton";
+import CollectionListSkeleton from "@/features/collections/components/CollectionListSkeleton";
+import BannerSection from "@/features/home/components/BannerSection";
+import ErrorState from "@/components/ui/ErrorState";
 import { getFriendlyError } from "@/lib/errors";
 import type {
   PexelsCollection,

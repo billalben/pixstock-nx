@@ -3,9 +3,9 @@
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, Sun, Moon } from "lucide-react";
-import { useTheme } from "@/context/ThemeProvider";
-import DownloadMenu from "./DownloadMenu";
-import FavoriteButton from "./FavoriteButton";
+import { useTheme } from "@/features/theme/ThemeProvider";
+import DownloadMenu from "@/features/media/components/DownloadMenu";
+import FavoriteButton from "@/features/favorites/components/FavoriteButton";
 import type { PexelsPhoto, PexelsVideo } from "@/types/pexels";
 
 interface DetailHeaderProps {

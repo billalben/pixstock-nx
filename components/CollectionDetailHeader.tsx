@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, Sun, Moon } from "lucide-react";
-import { useTheme } from "@/context/ThemeProvider";
+import { useTheme } from "@/features/theme/ThemeProvider";
 
 export default function CollectionDetailHeader({ title }: { title?: string }) {
   const router = useRouter();

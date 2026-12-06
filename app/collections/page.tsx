@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import CollectionGallery from "@/components/CollectionGallery";
-import CollectionListSkeleton from "@/components/CollectionListSkeleton";
+import CollectionGallery from "@/features/collections/components/CollectionGallery";
+import CollectionListSkeleton from "@/features/collections/components/CollectionListSkeleton";
 
 export const metadata: Metadata = {
   title: "Collections - Pixstock",

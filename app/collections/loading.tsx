@@ -1,4 +1,4 @@
-import CollectionListSkeleton from "@/components/CollectionListSkeleton";
+import CollectionListSkeleton from "@/features/collections/components/CollectionListSkeleton";
 
 export default function Loading() {
   return (

@@ -1,4 +1,4 @@
-import MasonryGrid from "./MasonryGrid";
+import MasonryGrid from "@/components/ui/MasonryGrid";
 
 interface GallerySkeletonProps {
   count?: number;

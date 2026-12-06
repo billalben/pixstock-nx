@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getCollectionMedia, PexelsError } from "@/lib/pexels";
-import PhotoCard from "@/components/PhotoCard";
-import VideoCard from "@/components/VideoCard";
-import MasonryGrid from "@/components/MasonryGrid";
+import PhotoCard from "@/features/photos/components/PhotoCard";
+import VideoCard from "@/features/videos/components/VideoCard";
+import MasonryGrid from "@/components/ui/MasonryGrid";
 import CollectionDetailHeader from "@/components/CollectionDetailHeader";
-import ErrorState from "@/components/ErrorState";
+import ErrorState from "@/components/ui/ErrorState";
 import { getFriendlyError } from "@/lib/errors";
 import type {
   CollectionMediaItem,

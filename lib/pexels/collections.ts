@@ -4,8 +4,8 @@ import type {
   PexelsCollectionDetailResponse,
   PexelsCollectionsResponse,
 } from "@/types/pexels";
-import { PEXELS_API_BASE, buildUrl, pexelsGet } from "./client";
-import type { PageOptions } from "./types";
+import { PEXELS_API_BASE, buildUrl, pexelsGet } from "@/lib/pexels/client";
+import type { PageOptions } from "@/lib/pexels/types";
 
 export const getFeaturedCollections = ({
   page = 1,

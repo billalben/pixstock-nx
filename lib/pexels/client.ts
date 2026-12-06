@@ -1,5 +1,6 @@
 import "server-only";
 import { cache } from "react";
+import { toQueryString, type QueryParams } from "@/lib/url";
 
 export const PEXELS_API_BASE = "https://api.pexels.com/v1";
 export const PEXELS_VIDEOS_API_BASE = "https://api.pexels.com/videos";
@@ -26,22 +27,9 @@ interface FetchConfig {
   tags: string[];
 }
 
-export type QueryParams = Record<string, string | number | undefined | null>;
-
 /** Builds a Pexels URL, skipping empty params so "" means "not set". */
-export function buildUrl(
-  base: string,
-  path: string,
-  params: QueryParams = {},
-): string {
-  const search = new URLSearchParams();
-  for (const [key, value] of Object.entries(params)) {
-    if (value !== undefined && value !== null && value !== "") {
-      search.set(key, String(value));
-    }
-  }
-  const qs = search.toString();
-  return `${base}${path}${qs ? `?${qs}` : ""}`;
+export function buildUrl(base: string, path: string, params?: QueryParams) {
+  return `${base}${path}${toQueryString(params)}`;
 }
 
 function getHeaders(): HeadersInit {

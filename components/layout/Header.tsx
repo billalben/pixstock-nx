@@ -14,8 +14,8 @@ import {
   Sun,
   Moon,
 } from "lucide-react";
-import { useTheme } from "@/context/ThemeProvider";
-import SearchBar from "./SearchBar";
+import { useTheme } from "@/features/theme/ThemeProvider";
+import SearchBar from "@/features/search/components/SearchBar";
 
 const NAV_ITEMS = [
   { href: "/", label: "Home", Icon: Home },
@@ -115,7 +115,7 @@ export default function Header() {
 
       {/* Top App Bar */}
       <header
-        className={`fixed top-0 right-0 left-0 z-20 flex h-16 items-center px-[calc(var(--gutter)-12px)] bg-surface transition-shadow ${scrolled ? "shadow-[0_1px_0_var(--_outline-variant)]" : ""} xl:left-90 xl:bg-background`}
+        className={`fixed top-0 right-0 left-0 z-20 flex h-16 items-center bg-surface px-[calc(var(--gutter)-12px)] transition-shadow ${scrolled ? "shadow-[0_1px_0_var(--_outline-variant)]" : ""} xl:left-90 xl:bg-background`}
       >
         <button
           className="icon-btn xl:hidden"

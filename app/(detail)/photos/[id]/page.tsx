@@ -6,13 +6,13 @@ import {
   searchPhotos,
   PexelsError,
 } from "@/lib/pexels";
-import PhotoCard from "@/components/PhotoCard";
-import MasonryGrid from "@/components/MasonryGrid";
-import DetailHeader from "@/components/DetailHeader";
-import FullscreenButton from "@/components/FullscreenButton";
-import ErrorState from "@/components/ErrorState";
+import PhotoCard from "@/features/photos/components/PhotoCard";
+import MasonryGrid from "@/components/ui/MasonryGrid";
+import DetailHeader from "@/components/layout/AppBar";
+import FullscreenButton from "@/components/ui/FullscreenButton";
+import ErrorState from "@/components/ui/ErrorState";
 import { getFriendlyError } from "@/lib/errors";
-import { toDownloadUrl } from "@/lib/download";
+import { toDownloadUrl } from "@/features/videos/video-files";
 import type { PexelsPhoto, PexelsPhotosResponse } from "@/types/pexels";
 
 interface Props {

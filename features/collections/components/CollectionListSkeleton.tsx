@@ -1,3 +1,5 @@
+import CollectionGrid from "@/features/collections/components/CollectionGrid";
+
 interface CollectionListSkeletonProps {
   count?: number;
 }
@@ -6,7 +8,7 @@ export default function CollectionListSkeleton({
   count = 12,
 }: CollectionListSkeletonProps) {
   return (
-    <div className="md:grid md:grid-cols-2 xl:grid-cols-3 xl:gap-x-6">
+    <CollectionGrid>
       {Array.from({ length: count }).map((_, i) => (
         <div
           key={i}
@@ -18,6 +20,6 @@ export default function CollectionListSkeleton({
           </div>
         </div>
       ))}
-    </div>
+    </CollectionGrid>
   );
 }

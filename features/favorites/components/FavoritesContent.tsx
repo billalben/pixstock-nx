@@ -2,10 +2,10 @@
 
 import { useState } from "react";
 import { Image, Video } from "lucide-react";
-import { useFavorites } from "@/hooks/useFavorites";
-import PhotoCard from "@/components/PhotoCard";
-import VideoCard from "@/components/VideoCard";
-import MasonryGrid from "@/components/MasonryGrid";
+import { useFavorites } from "@/features/favorites/useFavorites";
+import PhotoCard from "@/features/photos/components/PhotoCard";
+import VideoCard from "@/features/videos/components/VideoCard";
+import MasonryGrid from "@/components/ui/MasonryGrid";
 import type { PexelsPhoto, PexelsVideo } from "@/types/pexels";
 
 type TabType = "photos" | "videos";
@@ -43,7 +43,11 @@ export default function FavoritesContent() {
           {photos.length > 0 ? (
             <MasonryGrid>
               {photos.map((photo) => (
-                <PhotoCard key={photo.id} photo={photo} lightboxItems={photos} />
+                <PhotoCard
+                  key={photo.id}
+                  photo={photo}
+                  lightboxItems={photos}
+                />
               ))}
             </MasonryGrid>
           ) : (
@@ -59,7 +63,11 @@ export default function FavoritesContent() {
           {videos.length > 0 ? (
             <MasonryGrid>
               {videos.map((video) => (
-                <VideoCard key={video.id} video={video} lightboxItems={videos} />
+                <VideoCard
+                  key={video.id}
+                  video={video}
+                  lightboxItems={videos}
+                />
               ))}
             </MasonryGrid>
           ) : (

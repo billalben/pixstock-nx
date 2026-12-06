@@ -1,4 +1,4 @@
-import GallerySkeleton from "@/components/GallerySkeleton";
+import GallerySkeleton from "@/components/ui/GallerySkeleton";
 
 export default function Loading() {
   return (

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import PhotoGallery from "@/components/PhotoGallery";
-import GallerySkeleton from "@/components/GallerySkeleton";
+import PhotoGallery from "@/features/photos/components/PhotoGallery";
+import GallerySkeleton from "@/components/ui/GallerySkeleton";
 
 export const metadata: Metadata = {
   title: "Photos - Pixstock",
@@ -23,7 +23,7 @@ export default async function PhotosPage({ searchParams }: PhotosPageProps) {
         </h1>
 
         <Suspense fallback={<GallerySkeleton />}>
-          <PhotoGallery key={query} initialQuery={query} />
+          <PhotoGallery key={query} query={query} />
         </Suspense>
       </div>
     </main>

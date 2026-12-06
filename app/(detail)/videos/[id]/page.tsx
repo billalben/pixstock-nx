@@ -6,18 +6,21 @@ import {
   searchVideos,
   PexelsError,
 } from "@/lib/pexels";
-import DetailHeader from "@/components/DetailHeader";
-import VideoPlayer from "@/components/VideoPlayer";
-import VideoCard from "@/components/VideoCard";
-import MasonryGrid from "@/components/MasonryGrid";
-import ErrorState from "@/components/ErrorState";
+import DetailHeader from "@/components/layout/AppBar";
+import VideoPlayer from "@/features/videos/components/VideoPlayer";
+import VideoCard from "@/features/videos/components/VideoCard";
+import MasonryGrid from "@/components/ui/MasonryGrid";
+import ErrorState from "@/components/ui/ErrorState";
 import { getFriendlyError } from "@/lib/errors";
-import { titleFromVideoUrl, wordsFromVideoUrl } from "@/lib/video-title";
+import {
+  titleFromVideoUrl,
+  wordsFromVideoUrl,
+} from "@/features/videos/video-title";
 import {
   pickVideoFile,
   videoFileLabel,
   videoFilesBySize,
-} from "@/lib/download";
+} from "@/features/videos/video-files";
 import type { PexelsVideo } from "@/types/pexels";
 
 interface Props {

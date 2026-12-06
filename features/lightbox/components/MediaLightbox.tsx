@@ -17,7 +17,7 @@ import {
   ExternalLink,
   X,
 } from "lucide-react";
-import FullscreenButton from "./FullscreenButton";
+import FullscreenButton from "@/components/ui/FullscreenButton";
 import {
   closeLightbox,
   getServerSnapshot,
@@ -25,8 +25,8 @@ import {
   navigateLightbox,
   subscribe,
   type LightboxItem,
-} from "@/lib/lightbox-store";
-import { pickVideoFile, toDownloadUrl } from "@/lib/download";
+} from "@/features/lightbox/store";
+import { pickVideoFile, toDownloadUrl } from "@/features/videos/video-files";
 
 const FOCUSABLE_SELECTOR =
   'a[href], button:not([disabled]), video, [tabindex]:not([tabindex="-1"])';

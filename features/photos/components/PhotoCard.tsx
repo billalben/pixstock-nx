@@ -2,8 +2,8 @@
 
 import { useCallback } from "react";
 import type { PexelsPhoto } from "@/types/pexels";
-import FavoriteButton from "./FavoriteButton";
-import { openLightbox, type LightboxItem } from "@/lib/lightbox-store";
+import FavoriteButton from "@/features/favorites/components/FavoriteButton";
+import { openLightbox, type LightboxItem } from "@/features/lightbox/store";
 
 interface PhotoCardProps {
   photo: PexelsPhoto;

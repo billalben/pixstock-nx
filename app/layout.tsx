@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { Work_Sans } from "next/font/google";
-import { ThemeProvider } from "@/context/ThemeProvider";
-import MediaLightbox from "@/components/MediaLightbox";
+import Providers from "@/app/providers";
+import MediaLightbox from "@/features/lightbox/components/MediaLightbox";
 import { SITE_URL } from "@/config/site";
-import Header from "@/components/Header";
-import Footer from "@/components/Footer";
+import Header from "@/components/layout/Header";
+import Footer from "@/components/layout/Footer";
 import "./globals.css";
 
 const workSans = Work_Sans({
@@ -58,13 +58,13 @@ export default function RootLayout({
         />
       </head>
       <body className="flex min-h-screen flex-col">
-        <ThemeProvider>
+        <Providers>
           <Header />
           <div id="main-wrapper" className="flex flex-1 flex-col xl:ml-90">
             {children}
             <Footer />
           </div>
-        </ThemeProvider>
+        </Providers>
         <MediaLightbox />
       </body>
     </html>

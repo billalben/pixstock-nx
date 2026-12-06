@@ -3,7 +3,7 @@
 import { useState, useRef, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Search, X, ArrowLeft, Image, Video, History } from "lucide-react";
-import { useSearchHistory } from "@/hooks/useSearchHistory";
+import { useSearchHistory } from "@/features/search/useSearchHistory";
 
 type SearchType = "photos" | "videos";
 

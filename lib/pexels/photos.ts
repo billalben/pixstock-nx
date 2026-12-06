@@ -1,8 +1,8 @@
 import "server-only";
 import { PER_PAGE, REVALIDATE } from "@/config/site";
 import type { PexelsPhoto, PexelsPhotosResponse } from "@/types/pexels";
-import { PEXELS_API_BASE, buildUrl, pexelsGet } from "./client";
-import type { PageOptions, SearchOptions } from "./types";
+import { PEXELS_API_BASE, buildUrl, pexelsGet } from "@/lib/pexels/client";
+import type { PageOptions, SearchOptions } from "@/lib/pexels/types";
 
 export const searchPhotos = ({
   query,

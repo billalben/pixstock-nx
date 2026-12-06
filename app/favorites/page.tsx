@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import FavoritesContent from "@/components/FavoritesContent";
+import FavoritesContent from "@/features/favorites/components/FavoritesContent";
 
 export const metadata: Metadata = {
   title: "Favorites - Pixstock",
