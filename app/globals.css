@@ -468,9 +468,8 @@
     gap: 16px;
     padding-inline: var(--gutter);
     scroll-padding-inline: var(--gutter);
-    padding-block-end: 18px;
-    margin-block-end: 24px;
     overflow-x: auto;
+    scrollbar-width: none;
     scroll-snap-type: inline mandatory;
     scroll-snap-stop: always;
     overscroll-behavior-x: contain;
@@ -491,21 +490,7 @@
   }
 
   .banner::-webkit-scrollbar {
-    height: 6px;
-  }
-
-  .banner::-webkit-scrollbar-track {
-    background-color: var(--_surface-variant);
-    border-radius: 9999px;
-  }
-
-  .banner::-webkit-scrollbar-thumb {
-    background-color: var(--_on-surface-variant);
-    border-radius: 9999px;
-  }
-
-  .banner::-webkit-scrollbar-button {
-    width: calc(25% - 28px);
+    display: none;
   }
 
   .banner-card {
@@ -602,17 +587,14 @@
 
   .banner-card.primary .banner-grid-item {
     background-color: var(--_on-primary-container);
-    box-shadow: 0 2px 2px -1px rgb(var(--_on-primary-container-rgb));
   }
 
   .banner-card.secondary .banner-grid-item {
     background-color: var(--_on-secondary-container);
-    box-shadow: 0 2px 2px -1px rgb(var(--_on-secondary-container-rgb));
   }
 
   .banner-card.tertiary .banner-grid-item {
     background-color: var(--_on-tertiary-container);
-    box-shadow: 0 2px 2px -1px rgb(var(--_on-tertiary-container-rgb));
   }
 
   .banner-content {

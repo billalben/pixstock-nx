@@ -59,7 +59,12 @@ function BannerGrid({
 
 export default function BannerSection() {
   return (
-    <DragScroll className="banner" label="Banner">
+    <DragScroll
+      className="banner"
+      wrapperClassName="mb-6"
+      label="Banner"
+      controls
+    >
       {/* Primary: Photos */}
       <BannerCard
         variant="primary"
