@@ -25,7 +25,7 @@ export default function DetailHeader({
   const { theme, toggleTheme } = useTheme();
 
   return (
-    <header className="fixed top-0 right-0 left-0 z-20 flex h-16 items-center gap-1 bg-surface px-1">
+    <header className="fixed top-0 right-0 left-0 z-20 flex h-16 items-center gap-1 bg-surface px-[calc(var(--gutter)-12px)]">
       <button
         className="icon-btn"
         onClick={() => router.back()}

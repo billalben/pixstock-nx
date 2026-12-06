@@ -197,6 +197,25 @@
 }
 
 @layer base {
+  /*
+   * Horizontal page gutter shared by the header, banner and .container.
+   * Header icon buttons are 48px with the glyph inset 12px, so the header uses
+   * (gutter - 12px) to line its icons up with the content edge.
+   */
+  :root {
+    --gutter: 20px;
+  }
+  @media (width >= 48rem) {
+    :root {
+      --gutter: 28px;
+    }
+  }
+  @media (width >= 80rem) {
+    :root {
+      --gutter: 36px;
+    }
+  }
+
   html {
     font-size: 93.75%;
     scroll-behavior: smooth;
@@ -447,7 +466,8 @@
   .banner {
     display: flex;
     gap: 16px;
-    padding-inline: 16px;
+    padding-inline: var(--gutter);
+    scroll-padding-inline: var(--gutter);
     padding-block-end: 18px;
     margin-block-end: 24px;
     overflow-x: auto;
@@ -677,11 +697,10 @@
   }
 }
 
+/* Full-width content that lines up with the header (see --gutter). */
 @utility container {
-  padding-inline: 24px;
+  padding-inline: var(--gutter);
   margin-inline: auto;
   width: 100%;
-  @media (width >= 1240px) {
-    max-width: 1128px;
-  }
+  max-width: none;
 }
