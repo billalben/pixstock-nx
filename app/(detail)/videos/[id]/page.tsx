@@ -12,6 +12,11 @@ import VideoCard from "@/components/VideoCard";
 import MasonryGrid from "@/components/MasonryGrid";
 import ErrorState from "@/components/ErrorState";
 import { getFriendlyError } from "@/lib/error-messages";
+import {
+  pickVideoFile,
+  videoFileLabel,
+  videoFilesBySize,
+} from "@/lib/download";
 import type { PexelsVideo } from "@/types/pexels";
 
 interface Props {
@@ -98,7 +103,8 @@ export default async function VideoDetailPage({ params }: Props) {
     if (loadError instanceof PexelsError && loadError.status === 404) {
       notFound();
     }
-    const status = loadError instanceof PexelsError ? loadError.status : undefined;
+    const status =
+      loadError instanceof PexelsError ? loadError.status : undefined;
     return (
       <main className="flex-1 pt-16">
         <div className="container">
@@ -110,13 +116,14 @@ export default async function VideoDetailPage({ params }: Props) {
 
   const similarVideos = await getSimilarVideos(video);
 
-  const hdVideo = video.video_files.find((f) => f.quality === "hd");
-  const bestVideo = hdVideo || video.video_files[0];
+  const bestVideo = pickVideoFile(video);
+  if (!bestVideo) notFound();
 
-  const downloads = video.video_files.map((f) => ({
-    label: `${f.quality.toUpperCase()} (${f.width}x${f.height})`,
-    url: f.link,
-  }));
+  // Default (best ≤1080p) file first so the main Download button uses it.
+  const downloads = [
+    bestVideo,
+    ...videoFilesBySize(video).filter((f) => f !== bestVideo),
+  ].map((f) => ({ label: videoFileLabel(f), url: f.link }));
 
   return (
     <>
@@ -133,7 +140,7 @@ export default async function VideoDetailPage({ params }: Props) {
           <div className="detail-wrapper grid h-147 grid-rows-[1fr_max-content] place-items-center pt-4 md:pt-6 xl:sticky xl:top-19 xl:h-197">
             <div
               id="detail-media"
-              className="mb-2 grid h-full w-full place-items-center [container-type:size] xl:max-h-190"
+              className="[container-type:size] mb-2 grid h-full w-full place-items-center xl:max-h-190"
             >
               <div
                 className="overflow-hidden rounded-2xl bg-scrim"

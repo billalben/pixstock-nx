@@ -29,7 +29,6 @@ export default function DownloadMenu({ downloads }: DownloadMenuProps) {
       <div className="split-btn inline-flex h-10 items-center overflow-hidden rounded-full bg-primary text-on-primary">
         <a
           href={downloads[0]?.url || "#"}
-          target="_blank"
           rel="noopener"
           download
           className="grid h-full place-items-center border-r border-outline-variant px-4"
@@ -51,7 +50,6 @@ export default function DownloadMenu({ downloads }: DownloadMenuProps) {
             <a
               key={d.url}
               href={d.url}
-              target="_blank"
               rel="noopener"
               download
               className="flex h-12 items-center px-3 text-label-large text-on-surface hover:bg-on-surface/8"

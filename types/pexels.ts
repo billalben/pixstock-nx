@@ -31,7 +31,8 @@ export interface PexelsPhotosResponse {
 
 export interface PexelsVideoFile {
   id: number;
-  quality: "hd" | "sd" | "hls" | "uhd";
+  /** Pexels sometimes returns null here; don't rely on it. */
+  quality: "hd" | "sd" | "hls" | "uhd" | null;
   file_type: string;
   width: number;
   height: number;

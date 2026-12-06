@@ -9,7 +9,13 @@ import {
 } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ChevronLeft, ChevronRight, ExternalLink, X } from "lucide-react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  Download,
+  ExternalLink,
+  X,
+} from "lucide-react";
 import FullscreenButton from "./FullscreenButton";
 import {
   closeLightbox,
@@ -19,6 +25,7 @@ import {
   subscribe,
   type LightboxItem,
 } from "@/lib/lightbox-store";
+import { pickVideoFile, toDownloadUrl } from "@/lib/download";
 
 const FOCUSABLE_SELECTOR =
   'a[href], button:not([disabled]), video, [tabindex]:not([tabindex="-1"])';
@@ -42,11 +49,7 @@ function trapFocus(event: KeyboardEvent<HTMLElement>, container: HTMLElement) {
 }
 
 export default function MediaLightbox() {
-  const state = useSyncExternalStore(
-    subscribe,
-    getSnapshot,
-    getServerSnapshot,
-  );
+  const state = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
   const pathname = usePathname();
 
   // The lightbox lives in the root layout, so close it on any route change
@@ -84,7 +87,15 @@ function LightboxOverlay({
   const hasNext = index < items.length - 1;
 
   const detailsHref =
-    item.type === "photo" ? `/photos/${item.data.id}` : `/videos/${item.data.id}`;
+    item.type === "photo"
+      ? `/photos/${item.data.id}`
+      : `/videos/${item.data.id}`;
+  const videoFile =
+    item.type === "video" ? pickVideoFile(item.data) : undefined;
+  const downloadHref =
+    item.type === "photo"
+      ? toDownloadUrl(item.data.src.original, `pixstock-${item.data.id}.jpeg`)
+      : videoFile?.link;
 
   useEffect(() => {
     const previouslyFocused = document.activeElement as HTMLElement | null;
@@ -145,6 +156,18 @@ function LightboxOverlay({
               <span>Open details</span>
               <ExternalLink size={18} />
             </Link>
+            {downloadHref && (
+              <a
+                href={downloadHref}
+                rel="noopener"
+                download
+                className="icon-btn text-white"
+                aria-label="Download"
+                title="Download"
+              >
+                <Download size={22} />
+              </a>
+            )}
             <FullscreenButton
               targetId="lightbox-media"
               className="icon-btn text-white"
@@ -187,17 +210,16 @@ function LightboxOverlay({
               />
             ) : (
               <video
-                src={
-                  (item.data.video_files.find((f) => f.quality === "hd") ||
-                    item.data.video_files[0])?.link
-                }
+                src={videoFile?.link}
                 poster={item.data.image}
                 controls
                 autoPlay
                 muted
                 playsInline
                 className="pointer-events-auto max-h-full max-w-full object-contain"
-                style={{ aspectRatio: `${item.data.width} / ${item.data.height}` }}
+                style={{
+                  aspectRatio: `${item.data.width} / ${item.data.height}`,
+                }}
               />
             )}
           </div>

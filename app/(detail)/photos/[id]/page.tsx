@@ -12,6 +12,7 @@ import DetailHeader from "@/components/DetailHeader";
 import FullscreenButton from "@/components/FullscreenButton";
 import ErrorState from "@/components/ErrorState";
 import { getFriendlyError } from "@/lib/error-messages";
+import { toDownloadUrl } from "@/lib/download";
 import type { PexelsPhoto, PexelsPhotosResponse } from "@/types/pexels";
 
 interface Props {
@@ -66,7 +67,8 @@ export default async function PhotoDetailPage({ params }: Props) {
     if (loadError instanceof PexelsError && loadError.status === 404) {
       notFound();
     }
-    const status = loadError instanceof PexelsError ? loadError.status : undefined;
+    const status =
+      loadError instanceof PexelsError ? loadError.status : undefined;
     return (
       <main className="flex-1 pt-16">
         <div className="container">
@@ -76,11 +78,24 @@ export default async function PhotoDetailPage({ params }: Props) {
     );
   }
 
+  const downloadName = (size: string) => `pixstock-${photo.id}-${size}.jpeg`;
   const downloads = [
-    { label: "Original", url: photo.src.original },
-    { label: "Large", url: photo.src.large2x },
-    { label: "Medium", url: photo.src.large },
-    { label: "Small", url: photo.src.medium },
+    {
+      label: "Original",
+      url: toDownloadUrl(photo.src.original, downloadName("original")),
+    },
+    {
+      label: "Large",
+      url: toDownloadUrl(photo.src.large2x, downloadName("large")),
+    },
+    {
+      label: "Medium",
+      url: toDownloadUrl(photo.src.large, downloadName("medium")),
+    },
+    {
+      label: "Small",
+      url: toDownloadUrl(photo.src.medium, downloadName("small")),
+    },
   ];
 
   const similarPhotos =
