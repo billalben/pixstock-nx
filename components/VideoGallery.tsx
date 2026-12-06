@@ -25,7 +25,9 @@ export default function VideoGallery({ initialQuery = "" }: VideoGalleryProps) {
   const initialQueryRef = useRef(initialQuery);
   const abortRef = useRef<AbortController | null>(null);
 
-  const { filters, setFilter } = useUrlFilters({ allowColor: false });
+  const { filters, setFilter, clearFilters, hasFilters } = useUrlFilters({
+    allowColor: false,
+  });
   // Popular videos can't be filtered, so filters only apply to searches.
   const orientation = initialQuery ? filters.orientation : "";
   const size = initialQuery ? filters.size : "";
@@ -111,7 +113,12 @@ export default function VideoGallery({ initialQuery = "" }: VideoGalleryProps) {
   return (
     <>
       {initialQuery && (
-        <FilterBar filters={filters} onChange={setFilter} showColor={false} />
+        <FilterBar
+          filters={filters}
+          onChange={setFilter}
+          onClearAll={clearFilters}
+          showColor={false}
+        />
       )}
 
       {initialLoading || (loading && videos.length === 0) ? (
@@ -126,7 +133,20 @@ export default function VideoGallery({ initialQuery = "" }: VideoGalleryProps) {
         </MasonryGrid>
       ) : (
         <div className="py-12 text-center text-body-large text-on-surface-variant">
-          No videos found
+          {initialQuery && hasFilters ? (
+            <>
+              <p>No videos match these filters.</p>
+              <button
+                type="button"
+                onClick={clearFilters}
+                className="btn-primary mx-auto mt-4"
+              >
+                Clear filters
+              </button>
+            </>
+          ) : (
+            "No videos found"
+          )}
         </div>
       )}
 

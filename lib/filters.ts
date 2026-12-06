@@ -36,7 +36,9 @@ export const COLORS = [
   { label: "White", value: "white", hex: "#FFFFFF" },
 ] as const satisfies readonly FilterOption[];
 
-export type FilterKey = "orientation" | "size" | "color";
+export const FILTER_KEYS = ["orientation", "size", "color"] as const;
+
+export type FilterKey = (typeof FILTER_KEYS)[number];
 
 export interface Filters {
   orientation: string;

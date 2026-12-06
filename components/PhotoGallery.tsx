@@ -25,7 +25,7 @@ export default function PhotoGallery({ initialQuery = "" }: PhotoGalleryProps) {
   const initialQueryRef = useRef(initialQuery);
   const abortRef = useRef<AbortController | null>(null);
 
-  const { filters, setFilter } = useUrlFilters();
+  const { filters, setFilter, clearFilters, hasFilters } = useUrlFilters();
   // Curated photos can't be filtered, so filters only apply to searches.
   const orientation = initialQuery ? filters.orientation : "";
   const size = initialQuery ? filters.size : "";
@@ -122,7 +122,13 @@ export default function PhotoGallery({ initialQuery = "" }: PhotoGalleryProps) {
 
   return (
     <>
-      {initialQuery && <FilterBar filters={filters} onChange={setFilter} />}
+      {initialQuery && (
+        <FilterBar
+          filters={filters}
+          onChange={setFilter}
+          onClearAll={clearFilters}
+        />
+      )}
 
       {initialLoading || (loading && photos.length === 0) ? (
         <GallerySkeleton />
@@ -136,7 +142,20 @@ export default function PhotoGallery({ initialQuery = "" }: PhotoGalleryProps) {
         </MasonryGrid>
       ) : (
         <div className="py-12 text-center text-body-large text-on-surface-variant">
-          No photos found
+          {initialQuery && hasFilters ? (
+            <>
+              <p>No photos match these filters.</p>
+              <button
+                type="button"
+                onClick={clearFilters}
+                className="btn-primary mx-auto mt-4"
+              >
+                Clear filters
+              </button>
+            </>
+          ) : (
+            "No photos found"
+          )}
         </div>
       )}
 

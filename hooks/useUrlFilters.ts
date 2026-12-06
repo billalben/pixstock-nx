@@ -2,7 +2,12 @@
 
 import { useCallback, useMemo } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { parseFilters, type FilterKey, type Filters } from "@/lib/filters";
+import {
+  FILTER_KEYS,
+  parseFilters,
+  type FilterKey,
+  type Filters,
+} from "@/lib/filters";
 
 /**
  * Search filters stored in the URL (`?orientation=&size=&color=`).
@@ -14,6 +19,8 @@ export function useUrlFilters({
 }: { allowColor?: boolean } = {}): {
   filters: Filters;
   setFilter: (key: FilterKey, value: string) => void;
+  clearFilters: () => void;
+  hasFilters: boolean;
 } {
   const router = useRouter();
   const pathname = usePathname();
@@ -27,16 +34,35 @@ export function useUrlFilters({
     [orientation, size, color],
   );
 
-  const setFilter = useCallback(
-    (key: FilterKey, value: string) => {
+  const replaceParams = useCallback(
+    (update: (params: URLSearchParams) => void) => {
       const params = new URLSearchParams(searchParams.toString());
-      if (value) params.set(key, value);
-      else params.delete(key);
+      update(params);
       const qs = params.toString();
       router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
     },
     [router, pathname, searchParams],
   );
 
-  return { filters, setFilter };
+  const setFilter = useCallback(
+    (key: FilterKey, value: string) =>
+      replaceParams((params) => {
+        if (value) params.set(key, value);
+        else params.delete(key);
+      }),
+    [replaceParams],
+  );
+
+  // Removes every filter key (including invalid values) in one navigation.
+  const clearFilters = useCallback(
+    () =>
+      replaceParams((params) => {
+        for (const key of FILTER_KEYS) params.delete(key);
+      }),
+    [replaceParams],
+  );
+
+  const hasFilters = Boolean(orientation || size || color);
+
+  return { filters, setFilter, clearFilters, hasFilters };
 }

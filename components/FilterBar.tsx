@@ -14,6 +14,7 @@ import {
 interface FilterBarProps {
   filters: Filters;
   onChange: (key: FilterKey, value: string) => void;
+  onClearAll: () => void;
   showColor?: boolean;
 }
 
@@ -187,7 +188,11 @@ function FilterChip({
                 )}
                 <span className="flex-1">{opt.label}</span>
                 {isSelected && (
-                  <Check size={16} aria-hidden="true" className="text-primary" />
+                  <Check
+                    size={16}
+                    aria-hidden="true"
+                    className="text-primary"
+                  />
                 )}
               </li>
             );
@@ -201,8 +206,15 @@ function FilterChip({
 export default function FilterBar({
   filters,
   onChange,
+  onClearAll,
   showColor = true,
 }: FilterBarProps) {
+  const activeCount = [
+    filters.orientation,
+    filters.size,
+    showColor ? filters.color : "",
+  ].filter(Boolean).length;
+
   return (
     <div
       role="group"
@@ -228,6 +240,15 @@ export default function FilterBar({
           options={COLORS}
           onSelect={(v) => onChange("color", v)}
         />
+      )}
+      {activeCount > 0 && (
+        <button
+          type="button"
+          onClick={onClearAll}
+          className="h-8 rounded-lg px-3 text-label-large text-primary hover:bg-primary/8"
+        >
+          Clear all
+        </button>
       )}
     </div>
   );
