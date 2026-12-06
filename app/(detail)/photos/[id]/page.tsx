@@ -113,24 +113,31 @@ export default async function PhotoDetailPage({ params }: Props) {
       <main className="flex-1 pt-16">
         <div className="container xl:grid xl:max-w-360 xl:grid-cols-[1fr_minmax(0,1fr)] xl:items-start xl:gap-6">
           {/* Photo Preview */}
-          <div className="detail-wrapper grid h-147 grid-rows-[1fr_max-content] place-items-center xl:sticky xl:top-19 xl:h-197">
-            <div
-              id="detail-media"
-              className="relative mx-auto mb-2 max-h-full max-w-full overflow-hidden rounded-2xl bg-scrim xl:max-h-190"
-            >
-              <img
-                src={photo.src.large2x}
-                alt={photo.alt}
-                width={photo.width}
-                height={photo.height}
-                className="h-auto max-h-full w-auto max-w-full object-contain"
-                loading="eager"
-                fetchPriority="high"
-              />
-              <FullscreenButton
-                targetId="detail-media"
-                className="icon-btn absolute top-2 right-2 z-10 bg-black/40 text-white hover:bg-black/60"
-              />
+          <div className="detail-wrapper grid h-147 grid-rows-[1fr_max-content] place-items-center pt-4 md:pt-6 xl:sticky xl:top-19 xl:h-197">
+            {/* Size container: the frame below fits the whole photo inside it. */}
+            <div className="[container-type:size] mb-2 grid h-full w-full place-items-center xl:max-h-190">
+              <div
+                id="detail-media"
+                className="relative overflow-hidden rounded-2xl bg-scrim"
+                style={{
+                  aspectRatio: `${photo.width} / ${photo.height}`,
+                  width: `min(100cqw, calc(100cqh * ${photo.width / photo.height}))`,
+                }}
+              >
+                <img
+                  src={photo.src.large2x}
+                  alt={photo.alt}
+                  width={photo.width}
+                  height={photo.height}
+                  className="block h-full w-full object-contain"
+                  loading="eager"
+                  fetchPriority="high"
+                />
+                <FullscreenButton
+                  targetId="detail-media"
+                  className="icon-btn absolute top-2 right-2 z-10 bg-black/40 text-white hover:bg-black/60"
+                />
+              </div>
             </div>
             <p className="text-center text-title-small">
               Photograph by{" "}
